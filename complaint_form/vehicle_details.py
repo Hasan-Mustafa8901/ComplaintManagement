@@ -1,0 +1,16 @@
+import streamlit as st
+
+def show():
+    # st.set_page_config(page_title="Vehicle Details", layout="wide")
+
+    st.header("Vehicle Details")
+
+    col1,col2 = st.columns(2)
+
+    with col1:
+        model_name = st.text_input("Model Name", placeholder="Enter Model Name")
+        variant = st.text_input("Variant", placeholder="Enter Variant")
+
+    with col2:
+        color = st.text_input("Color", placeholder="Enter Color")
+        offered_price = st.number_input("Offered Price", placeholder="Enter Offered Price", step=1000.00)

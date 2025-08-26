@@ -1,0 +1,30 @@
+import streamlit as st
+from datetime import datetime
+
+def show():
+
+    st.markdown("""
+                <style>
+                [data-testid="stTextInput"] label {
+                    font-size: 30px; /* Adjust percentage as needed */
+                }
+                </style>
+                """, unsafe_allow_html=True)
+    # st.set_page_config(page_title="Booking Details", layout="wide")
+    st.header("Booking Details")
+
+    col1,col2 = st.columns(2)
+
+    with col1:
+        booking_file_number = st.text_input("Booking File Number", placeholder="Enter Booking File Number")
+        receipt_no = st.text_input("Receipt Number", placeholder="Enter Receipt Number")
+        booking_amt = st.number_input("Booking Amount", placeholder="Enter Booking Amount", step=1000.00)
+        mode_of_payment = st.text_input("Mode Of Payment", placeholder="Enter Payment Method")
+    
+    with col2:
+        booking_date = st.date_input("Booking Date",format="DD/MM/YYYY",max_value=datetime.now())
+        instrument_date = st.date_input("Instrument Date",format="DD/MM/YYYY",max_value=datetime.now())
+        instrument_no = st.text_input("Instrument Number", placeholder="Enter Intrument Number")
+        bank_name = st.text_input("Bank Name", placeholder="Enter Bank Name")
+
+    
