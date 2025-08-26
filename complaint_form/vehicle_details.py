@@ -14,3 +14,13 @@ def show():
     with col2:
         color = st.text_input("Color", placeholder="Enter Color")
         offered_price = st.number_input("Offered Price", placeholder="Enter Offered Price", step=1000.00)
+    
+    colPrev,colNext = st.columns([3,1])
+    with colNext:
+        if st.button("Save & Review"):
+            st.session_state['vehicle_details'] = {
+                'model_name' : model_name,
+                'variant' : variant,
+                'color':color,
+                'offered_price':offered_price
+            }

@@ -1,21 +1,5 @@
 import streamlit as st
 
-st.markdown(
-    """
-<style>
-button {
-    height: auto;
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
-}
-</style>
-""",
-    unsafe_allow_html=True,
-)
+st.header("Dashboard")
 
-instructionCol, buttonCol = st.columns([4,1])
-with instructionCol:
-    with st.expander("Instructions"):
-        st.write("Pretend these are the instructions.")
-with buttonCol:
-    st.button("\nRestart\n", on_click=st.balloons(), use_container_width=True)
+st.image(r"C:\Users\hasan\DataScience\Work\ComplaintManagement\assets\work-in-progress.png",use_container_width=True)

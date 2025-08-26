@@ -26,5 +26,19 @@ def show():
         instrument_date = st.date_input("Instrument Date",format="DD/MM/YYYY",max_value=datetime.now())
         instrument_no = st.text_input("Instrument Number", placeholder="Enter Intrument Number")
         bank_name = st.text_input("Bank Name", placeholder="Enter Bank Name")
+    
+    colprev,colnext = st.columns([3,1])
+    with colnext:
+        if st.button("Save & Continue",use_container_width=True):
+            st.session_state['booking_details'] = {
+                'booking_file_number': booking_file_number,
+                'booking_date':booking_date,
+                'booking_amt':booking_amt,
+                'receipt_no' :receipt_no,
+                'mode_of_payment' : mode_of_payment,
+                'instrument_date' : instrument_date,
+                'instrument_no' : instrument_no,
+                'bank_name':bank_name
+            }
 
     

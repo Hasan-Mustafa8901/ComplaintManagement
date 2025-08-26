@@ -1,5 +1,6 @@
 # pages/complaint_form/dealer_showroom_details.py
 import streamlit as st
+from utils.validators import dealer_showroom
 
 def show():
     # st.set_page_config(page_title="Complaint Form", layout="wide")
@@ -11,15 +12,7 @@ def show():
         "SAS Hyundai" : ["SAS-ARJ","SAS-KPR","SAS-STR","SAS-TLB"]
     }
 
-    # --- Form Card Layout ---
-    st.markdown(
-        """
-        <div>
-            <h3>New Complaint Registration</h3>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    st.header("Dealership Details")
 
     col1, col2 = st.columns(2)
 
@@ -48,13 +41,23 @@ def show():
             complainee_showroom = st.selectbox("Showroom",["Select Complainee Dealership"], key = "complainee_showroom")
 
     st.markdown("---")
-    # Debug: show what user selected (remove later)
-    st.write("Complainant →", complainant_dealership, ":", complainant_showroom)
-    st.write("Complainee →", complainee_dealership, ":", complainee_showroom)
+    # # Debug: show what user selected (remove later)
+    # st.write("Complainant →", complainant_dealership, ":", complainant_showroom)
+    # st.write("Complainee →", complainee_dealership, ":", complainee_showroom)
 
-    # Navigation Button
-    col_prev, col_next = st.columns([3, 1])
+    # Success Button
+    col_prev, col_next = st.columns([3,1])
     with col_next:
-        if st.button("Continue to Details ➡️", use_container_width=True):
-            # st.session_state["form_page"] = "customer_details"
-            st.success("Moving to next page...")  
+        if st.button("Save & Continue", use_container_width=True):
+            errors = dealer_showroom(complainant_showroom,complainant_showroom,complainee_dealership)
+            if errors:
+                for e in errors:
+                    st.error(e)
+            else:
+                st.session_state['dealer_showroom_details'] = {
+                'complainant_dealership' : complainant_dealership,
+                'complainant_showroom' : complainant_showroom,
+                'complainee_dealership' : complainee_dealership,
+                'complainee_showroom' : complainee_showroom
+            }
+                st.success("Saved Entries Successfully.")

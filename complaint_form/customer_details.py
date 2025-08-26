@@ -1,18 +1,12 @@
 import streamlit as st
+from utils.validators import is_valid_aadhar,is_valid_contact_no,is_valid_pan
 from datetime import datetime
 
 def show():
     # st.set_page_config(page_title='Customer Details', layout='wide')
 
     # --- Form Card Layout ---
-    st.markdown(
-        """
-        <div>
-            <h3>Customer Details</h3>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    st.header("Customer Details")
 
     col1,col2 = st.columns(2)
 
@@ -25,10 +19,29 @@ def show():
         relative_name = st.text_input("Relative Name", placeholder="Enter Relative Number")
         contact_no = st.text_input("Contact Number", placeholder="Enter Contact Number")
         dob = st.date_input("Date of Birth", format="DD/MM/YYYY",max_value=datetime.now(), min_value= datetime(1900, 1, 1, 0, 0, 0))
-    
-    # Navigation Button
-    col_prev, col_next = st.columns([3, 1])
-    with col_next:
-        if st.button("Continue", use_container_width=True):
-            # st.session_state["form_page"] = "customer_details"
-            st.success("Moving to next page...")  
+
+    colempty,colbutton = st.columns([3,1])
+    with colbutton:
+        if st.button("Continue",use_container_width=True):
+            if not customer_name:
+                st.error("Enter a Customer Name.")
+
+            elif contact_no and not is_valid_contact_no(contact_no):
+                st.error("Invalid Contact Number format. Use digits only, optional '+'.")
+
+            elif pan and not is_valid_pan(pan):
+                st.error("Invalid PAN format (e.g., ABCDE1234F).")
+
+            elif aadhar and not is_valid_aadhar(aadhar):
+                st.error("Invalid Aadhar format (12 digits).")
+            
+            else:
+                st.session_state["customer_details"] = {
+                    'customer_name' : customer_name,
+                    'relative_name' : relative_name,
+                    'pan' : pan,
+                    'aadhar' : aadhar,
+                    'contact_no' : contact_no,
+                    'dob' : dob,
+                    'address' : address
+                    }
