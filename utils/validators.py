@@ -19,4 +19,4 @@ def is_valid_aadhar(aadhar: str):
 
 def is_valid_contact_no(contact_no):
     """Basic validation for contact number (10-15 digits, optional +)."""
-    return bool(re.fullmatch(r"^\+?\d{10}",contact_no))
+    return  bool(re.fullmatch(r"^\+?\d{10}",contact_no))

@@ -5,7 +5,7 @@ st.set_page_config(page_title="Complaint Management System", layout="wide")
 # --- Header ---
 st.markdown(
     """
-    <h1 style="text-align:center; color:black; font-family: Arial;">
+    <h1 style="text-align:center; color:black; font-family: Serif;">
         📄 Complaint Management System
     </h1>
     <p style="text-align:center; color:gray; font-size:16px;">
@@ -20,36 +20,26 @@ st.markdown("---")
 # 🎨 CSS only for these three buttons
 st.markdown("""
 <style>
-/* Complaint Form button */
+/* Style all buttons */
 .stButton > button {
+    margin: 10px;
     height: 200px; 
-    font-size: 30px;
-    border: 2px solid;
+    width: 100%;
+    border: 1px solid;
     border-radius: 20px;
+    display: flex;
+    align-items: center;   /* center vertically */
+    justify-content: center; /* center horizontally */
 }
 
-/* Dashboard button */
-.stButton > button{
-    height: 200px;        
-    font-size: 30px;
-    border: 2px solid;
-    border-radius: 20px;
+/* Style the text inside buttons */
+.stButton > button p {
+    font-size: 30px !important; 
+    margin: 0;
 }
-
-/* Admin Panel button */
-.stButton > button{
-    height: 200px;        
-    font-size: 30px;
-    border: 2px solid;
-    border-radius: 20px;
-            
-}
-/* Target the <p> inside the button for font size */
-.stButton > button > p{
-    font-size: 30px;
-    font-weight: 700;
 </style>
 """, unsafe_allow_html=True)
+
 # Header bar
 # st.header("Complaint Management System")
 

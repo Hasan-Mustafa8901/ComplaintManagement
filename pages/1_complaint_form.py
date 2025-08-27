@@ -6,6 +6,7 @@ from complaint_form import quotation_details
 from complaint_form import booking_details
 from complaint_form import vehicle_details
 from complaint_form import remarks_page
+from complaint_form import review_page
 
 # Sidebar navigation
 pages = {
@@ -15,7 +16,7 @@ pages = {
     "Booking Details": booking_details.show,
     "Vehicle Details": vehicle_details.show,
     "Remarks": remarks_page.show,
-    # "Success": success_page.show
+    "Review": review_page.show
 }
 
 choice = st.sidebar.radio("Navigate to:", list(pages.keys()))

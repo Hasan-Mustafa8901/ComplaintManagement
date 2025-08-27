@@ -22,7 +22,7 @@ def show():
 
     colempty,colbutton = st.columns([3,1])
     with colbutton:
-        if st.button("Continue",use_container_width=True):
+        if st.button("Save",use_container_width=True):
             if not customer_name:
                 st.error("Enter a Customer Name.")
 
@@ -45,3 +45,4 @@ def show():
                     'dob' : dob,
                     'address' : address
                     }
+                st.success("Entries Recorded...")

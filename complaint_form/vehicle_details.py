@@ -17,10 +17,11 @@ def show():
     
     colPrev,colNext = st.columns([3,1])
     with colNext:
-        if st.button("Save & Review"):
+        if st.button("Save",use_container_width=True):
             st.session_state['vehicle_details'] = {
                 'model_name' : model_name,
                 'variant' : variant,
                 'color':color,
                 'offered_price':offered_price
             }
+            st.success("Entries Recorded...")

@@ -35,5 +35,6 @@ def show():
                         'acc' : acc,
                         'discount':discount
             }
+            st.success("Entries Recorded Successfully...")
 
 

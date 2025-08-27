@@ -29,7 +29,7 @@ def show():
     
     colprev,colnext = st.columns([3,1])
     with colnext:
-        if st.button("Save & Continue",use_container_width=True):
+        if st.button("Save",use_container_width=True):
             st.session_state['booking_details'] = {
                 'booking_file_number': booking_file_number,
                 'booking_date':booking_date,
@@ -40,5 +40,6 @@ def show():
                 'instrument_no' : instrument_no,
                 'bank_name':bank_name
             }
+            st.success("Entries Recorded...")
 
     

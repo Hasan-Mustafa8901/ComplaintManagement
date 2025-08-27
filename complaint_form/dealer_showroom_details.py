@@ -48,7 +48,7 @@ def show():
     # Success Button
     col_prev, col_next = st.columns([3,1])
     with col_next:
-        if st.button("Save & Continue", use_container_width=True):
+        if st.button("Save", use_container_width=True):
             errors = dealer_showroom(complainant_showroom,complainant_showroom,complainee_dealership)
             if errors:
                 for e in errors:
@@ -59,5 +59,5 @@ def show():
                 'complainant_showroom' : complainant_showroom,
                 'complainee_dealership' : complainee_dealership,
                 'complainee_showroom' : complainee_showroom
-            }
+                }
                 st.success("Saved Entries Successfully.")
