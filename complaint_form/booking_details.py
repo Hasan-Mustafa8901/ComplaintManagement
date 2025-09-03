@@ -17,14 +17,14 @@ def show():
 
     with col1:
         booking_file_number = st.text_input("Booking File Number", placeholder="Enter Booking File Number")
-        receipt_no = st.text_input("Receipt Number", placeholder="Enter Receipt Number")
+        receipt_number = st.text_input("Receipt Number", placeholder="Enter Receipt Number")
         booking_amt = st.number_input("Booking Amount", placeholder="Enter Booking Amount", step=1000.00)
         mode_of_payment = st.text_input("Mode Of Payment", placeholder="Enter Payment Method")
     
     with col2:
         booking_date = st.date_input("Booking Date",format="DD/MM/YYYY",max_value=datetime.now())
         instrument_date = st.date_input("Instrument Date",format="DD/MM/YYYY",max_value=datetime.now())
-        instrument_no = st.text_input("Instrument Number", placeholder="Enter Intrument Number")
+        instrument_number = st.text_input("Instrument Number", placeholder="Enter Intrument Number")
         bank_name = st.text_input("Bank Name", placeholder="Enter Bank Name")
     
     colprev,colnext = st.columns([3,1])
@@ -34,10 +34,10 @@ def show():
                 'booking_file_number': booking_file_number,
                 'booking_date':booking_date,
                 'booking_amt':booking_amt,
-                'receipt_no' :receipt_no,
+                'receipt_number' :receipt_number,
                 'mode_of_payment' : mode_of_payment,
                 'instrument_date' : instrument_date,
-                'instrument_no' : instrument_no,
+                'instrument_number' : instrument_number,
                 'bank_name':bank_name
             }
             st.success("Entries Recorded...")

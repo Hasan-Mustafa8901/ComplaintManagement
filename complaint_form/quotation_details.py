@@ -7,7 +7,7 @@ def show():
     col1,col2 = st.columns(2)
     with col1:
         customer_name = st.text_input(label="Customer Name", placeholder="Enter Customer Name")
-        quotation_no = st.text_input(label="Quotation Number", placeholder="Enter Quotation Number")
+        quotation_number = st.text_input(label="Quotation Number", placeholder="Enter Quotation Number")
         x_showroom_price = st.number_input(label="Ex-Showroom Price", placeholder="Enter Ex-Showroom Price", step= 1000.000, )
         ins = st.number_input(label="Ins", placeholder="Enter Ins", step=1000.000)
         total_offered_price = st.number_input(label="Total Offered Price", placeholder="Enter Total Offered Price", step= 1000.000)
@@ -24,7 +24,7 @@ def show():
         if st.button("Save",use_container_width=True):
             st.session_state['quotation_details'] = {
                         'customer_name' : customer_name,
-                        'quotation_no' : quotation_no,
+                        'quotation_number' : quotation_number,
                         'quotation_date' : quotation_date,
                         'x_showroom_price' : x_showroom_price,
                         'ins' : ins,

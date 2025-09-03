@@ -1,5 +1,5 @@
 import streamlit as st
-from utils.validators import is_valid_aadhar,is_valid_contact_no,is_valid_pan
+from utils.validators import is_valid_aadhar,is_valid_contact_number,is_valid_pan
 from datetime import datetime
 
 def show():
@@ -17,7 +17,7 @@ def show():
         address = st.text_area("Address",placeholder="Enter Customer Addresss")
     with col2:
         relative_name = st.text_input("Relative Name", placeholder="Enter Relative Number")
-        contact_no = st.text_input("Contact Number", placeholder="Enter Contact Number")
+        contact_number = st.text_input("Contact Number", placeholder="Enter Contact Number")
         dob = st.date_input("Date of Birth", format="DD/MM/YYYY",max_value=datetime.now(), min_value= datetime(1900, 1, 1, 0, 0, 0))
 
     colempty,colbutton = st.columns([3,1])
@@ -26,7 +26,7 @@ def show():
             if not customer_name:
                 st.error("Enter a Customer Name.")
 
-            elif contact_no and not is_valid_contact_no(contact_no):
+            elif contact_number and not is_valid_contact_number(contact_number):
                 st.error("Invalid Contact Number format. Use digits only, optional '+'.")
 
             elif pan and not is_valid_pan(pan):
@@ -41,7 +41,7 @@ def show():
                     'relative_name' : relative_name,
                     'pan' : pan,
                     'aadhar' : aadhar,
-                    'contact_no' : contact_no,
+                    'contact_number' : contact_number,
                     'dob' : dob,
                     'address' : address
                     }

@@ -17,6 +17,6 @@ def is_valid_aadhar(aadhar: str):
     """Basic validation for Indian Aadhar number format (12 digits)."""
     return bool(re.fullmatch(r"^\d{12}$",aadhar))
 
-def is_valid_contact_no(contact_no):
+def is_valid_contact_number(contact_number):
     """Basic validation for contact number (10-15 digits, optional +)."""
-    return  bool(re.fullmatch(r"^\+?\d{10}",contact_no))
+    return  bool(re.fullmatch(r"^\+?\d{10}",contact_number))
