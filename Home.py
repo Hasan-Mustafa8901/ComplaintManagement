@@ -1,30 +1,11 @@
 # Home.py
 import streamlit as st
-
-# Global CSS: hide the DataFrame / Data Editor CSV download button everywhere
-st.markdown("""
-<style>
-/* Target the built-in DataFrame/Data Editor toolbars */
-[data-testid="stDataFrame"] button[aria-label*="Download"],
-[data-testid="stDataFrame"] button[title*="Download"],
-[data-testid="stDataFrame"] [data-testid="stBaseButton-download"],
-[data-testid="stDataEditor"] button[aria-label*="Download"],
-[data-testid="stDataEditor"] button[title*="Download"],
-[data-testid="stDataEditor"] [data-testid="stBaseButton-elementToolbar"] {
-    display: none !important;
-}
-
-/* Fallback: if your version renders a <div role="toolbar"> inside the DF component */
-[data-testid="stDataFrame"] [role="toolbar"] button[aria-label*="Download"],
-[data-testid="stDataEditor"] [role="toolbar"] button[aria-label*="Download"] {
-    display: none !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-st.set_page_config(page_title="Complaint Management System", layout="wide")
+from services.ui.header import render_header
+st.set_page_config(page_title="Complaint Management System",page_icon="📃", layout="wide",
+                   initial_sidebar_state="expanded")
 # --- Header ---
+# inject_header_css()
+render_header(username='Hasan')
 st.markdown(
     """
     <h1 style="text-align:center; color:black; font-family: Serif;">

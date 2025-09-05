@@ -4,6 +4,11 @@ import pandas as pd
 from datetime import date
 from services.db.database import SessionLocal
 from services.db import crud, models
+from services.ui.header import render_header
+st.set_page_config(page_title="Admin Panel",page_icon="⚙️")
+# --- Header ---
+# inject_header_css()
+render_header(username='Hasan')
 
 st.title("⚙️ Admin Panel")
 
@@ -83,18 +88,21 @@ st.subheader("Actions")
 colA, colB, colC, colD = st.columns(4)
 
 with colA:
+    with st.container():
     # Dynamic status change
-    new_status = st.selectbox("New Status", [s.value for s in models.Status])
-    if st.button("Change Status"):
-        for code in selected_codes:
-            comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
-            if comp:
-                comp.status = models.Status(new_status)
-        session.commit()
-        st.success(f"Updated {len(selected_codes)} complaints to {new_status}")
+        new_status = st.selectbox("New Status", [s.value.title() for s in models.Status])
+        st.markdown("<div style='height:5px'></div>", unsafe_allow_html=True)  # small spacer
+        if st.button("Change Status",use_container_width=True):
+            for code in selected_codes:
+                comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
+                if comp:
+                    comp.status = models.Status(new_status)
+            session.commit()
+            st.success(f"Updated {len(selected_codes)} complaints to {new_status}")
 
 with colB:
-    if st.button("Set Resolved"):
+    st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
+    if st.button("Set Resolved",use_container_width=True):
         for code in selected_codes:
             comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
             if comp:
@@ -103,11 +111,13 @@ with colB:
         st.success(f"Marked {len(selected_codes)} complaints as Resolved")
 
 with colC:
-    if st.button("Export selected to OneDrive"):
+    st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
+    if st.button("Export selected to OneDrive",use_container_width=True):
         st.warning("🚧 Export integration not yet implemented.")
 
 with colD:
-    if st.button("Retry failed exports"):
+    st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
+    if st.button("Retry failed exports",use_container_width=True):
         st.warning("🚧 Retry feature coming soon.")
 
 # --------------------------------------
@@ -115,11 +125,11 @@ with colD:
 # --------------------------------------
 total_pages = (total + per_page - 1) // per_page
 st.write(f"Page {page} / {total_pages} — {total} results")
-prev, next_ = st.columns(2)
-if prev.button("Prev"):
+prev, *n,next_ = st.columns(4)
+if prev.button("⬅ \t Prev",use_container_width=True):
     st.session_state.admin_page = max(1, page-1)
     st.rerun()
-if next_.button("Next"):
+if next_.button("Next \t ➡",use_container_width=True):
     st.session_state.admin_page = min(total_pages, page+1)
     st.rerun()
 

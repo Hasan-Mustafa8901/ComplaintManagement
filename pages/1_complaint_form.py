@@ -7,7 +7,11 @@ from complaint_form import booking_details
 from complaint_form import vehicle_details
 from complaint_form import remarks_page
 from complaint_form import review_page
-
+from services.ui.header import render_header
+# # --- Header ---
+st.set_page_config(page_title="Form",page_icon="📃")
+# inject_header_css()
+render_header(username='Hasan')
 # Sidebar navigation
 pages = {
     "Dealership Details": dealer_showroom_details.show,
@@ -20,7 +24,7 @@ pages = {
 }
 
 choice = st.sidebar.radio("Navigate to:", list(pages.keys()))
-pages[choice]()   # Render selected page
+pages[choice.title()]()   # Render selected page
 
 # if "form_page" not in st.session_state:
 #     st.session_state["form_page"] = "Dealership Details"
