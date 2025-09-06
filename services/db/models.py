@@ -1,6 +1,6 @@
 from sqlalchemy import (
     Column, Integer, ForeignKey, String,
-    Date, Text, Enum, Float,VARCHAR
+    Date, Text, Enum, Float,VARCHAR,Boolean,TIMESTAMP
 )
 import enum
 from sqlalchemy.ext.declarative import declarative_base
@@ -76,7 +76,6 @@ class Showroom(Base):
         back_populates="complainee_showroom_rel"
     )
 
-
     def __repr__(self):
         return f"<Showroom(id={self.showroom_id}, name={self.name}, dealership_id={self.dealership_id})>"
 
@@ -89,9 +88,13 @@ class Employee(Base):
     __allow_unmapped__ = True
 
     employee_id = Column(Integer, primary_key=True, autoincrement=True)
+    username = Column(VARCHAR(50),unique=True,nullable=False)
+    password_hash = Column(VARCHAR(255),nullable=False)
     name = Column(String, nullable=False)
     role = Column(Enum(Role), nullable=False, default=Role.USER)
     showroom_id = Column(Integer, ForeignKey("showrooms.showroom_id"))
+    is_logged_in = Column(Boolean,default=False)
+    last_login = Column(TIMESTAMP)
 
     # Relationship
     showroom = relationship("Showroom", back_populates="employees")

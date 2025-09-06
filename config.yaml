@@ -1,0 +1,22 @@
+credentials:
+  usernames:
+    admin_user:
+      email: hasan.mustafa@asija.in
+      name: Hasan
+      password: $2b$12$4B/iIVNeAZMT1InxKdQRH.veXx6kwCbUz0WXUWCt8P5jmmBWzJKVC # hashed Password "Hasan123"
+      role: admin
+    normal_user:
+      email: test.user@example.in
+      name: testuser
+      password: $2b$12$IIrl.Uqhh76XWQa02pFLDeeN3yl9jdxQxGGUSe1BstJpUZHcT0keq # Hashed password "testuser123"
+      role: user
+
+cookie:
+  expiry_days: 60
+  key: "@sIjA_APP"
+  name: complaint_app_cookie
+
+preauthorized:
+  emails: []
+
+    

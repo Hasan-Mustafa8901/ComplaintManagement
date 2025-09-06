@@ -5,10 +5,14 @@ from datetime import date
 from services.db.database import SessionLocal
 from services.db import crud, models
 from services.ui.header import render_header
+from utils.page_guard import require_login
 st.set_page_config(page_title="Admin Panel",page_icon="⚙️")
+
+user= require_login(role="admin")  # any logged-in user can access
+
 # --- Header ---
 # inject_header_css()
-render_header(username='Hasan')
+render_header(username=st.session_state.get("name"))
 
 st.title("⚙️ Admin Panel")
 
@@ -35,7 +39,7 @@ with st.expander("Filters", expanded=True):
 
 # Pagination params
 page = st.session_state.get("admin_page", 1)
-per_page = st.selectbox("Rows per page", [10,25,50,100], index=1)
+per_page = st.selectbox("Rows per page", [10,25,50,100],index=0)
 
 # Build filters dict
 filters = {}

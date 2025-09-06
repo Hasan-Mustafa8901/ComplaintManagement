@@ -1,6 +1,6 @@
 from services.db.database import init_db, SessionLocal
-from services.db.models import Dealership, Showroom
-
+from services.db.models import Dealership, Showroom,Employee,Role
+import streamlit_authenticator as stauth
 dealerships = {
     "BR Hyundai": ["BR-GNR", "BR-MHN", "BR-SHN"],
     "JSV Hyundai": ["JSV-GMT", "JSV-RR"],
@@ -8,7 +8,12 @@ dealerships = {
     "SAS Hyundai": ["SAS-ARJ", "SAS-KPR", "SAS-STR", "SAS-TLB"],
 }
 
-def seed_dealerships():
+employees = [
+    {"username":"admin","password":"Admin@123","name":"Admin","role":Role.ADMIN,"showroom_id":None},
+    {"username":"hasan","password":"Hasan@123","name":"Hasan Mustafa","role":Role.USER,"showroom_id":None}
+
+]
+def seed_database():
     session = SessionLocal()
 
     for dealer_name, showroom_list in dealerships.items():
@@ -27,10 +32,26 @@ def seed_dealerships():
             if not exists:
                 session.add(Showroom(name=showroom_name, dealership_id=dealer.dealership_id))
 
+    passwords = [e["password"] for e in employees]
+    hasher = stauth.Hasher()
+    hashed_passwords = hasher.hash_list(passwords)
+
+    for emp, hash_pw in zip(employees,hashed_passwords):
+        exists = session.query(Employee).filter_by(username=emp["username"]).first()
+        if not exists:
+            session.add(
+                Employee(
+                    username=emp["username"],
+                    password_hash=hash_pw,
+                    name=emp["name"],
+                    role = emp["role"],
+                    showroom_id = emp["showroom_id"]
+                )
+            )
     session.commit()
     session.close()
     print("✅ Dealership & showroom data seeded")
 
 if __name__ == "__main__":
     init_db()            # create tables if not exist
-    seed_dealerships()   # insert reference data
+    seed_database()   # insert reference data

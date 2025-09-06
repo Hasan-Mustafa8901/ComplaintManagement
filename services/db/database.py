@@ -10,5 +10,13 @@ SessionLocal = sessionmaker(autocommit=False,autoflush=False, bind = engine)
 def init_db():
     Base.metadata.create_all(bind=engine)
 
+# NEW: Dependency-style generator for DB sessions
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
 if __name__ == "__main__":
     init_db()
