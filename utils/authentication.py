@@ -3,7 +3,10 @@ from sqlalchemy.orm import Session
 from services.db.database import SessionLocal
 from services.db.models import Employee
 from datetime import datetime
+from streamlit_cookies_controller import CookieController
 import bcrypt
+
+cookie_controller = CookieController()
 
 def login_user(username: str, password: str)-> bool:
 
@@ -20,6 +23,9 @@ def login_user(username: str, password: str)-> bool:
     user.is_logged_in = True
     user.last_login = datetime.now()
     session.commit()
+
+    # Set cookie for persistence
+    cookie_controller.set("user_id",str(user.employee_id),max_age=60*60*24*7) # 7 days
 
     # set session state
     st.session_state["authentication_status"]=True
@@ -40,18 +46,31 @@ def logout_user():
         if user:
             user.is_logged_in = False
             session.commit()
-
+    # clear cookie + session
+    cookie_controller.set("user_id","",max_age=0)
     for key in ["authentication_status", "username","name","role","user_id"]:
         st.session_state.pop(key,None)
 
 def get_current_user():
 
     session: Session = SessionLocal()
-    username = st.session_state.get("username")
+    user_id = st.session_state.get("user_id")
 
-    if not username:
+    if not user_id:
+        cookie_user_id = cookie_controller.get("user_id")
+        if cookie_user_id:
+            user_id = int(cookie_user_id)
+            st.session_state['user_id'] = user_id
+
+    if not user_id:
         return None
     
-    user = session.query(Employee).filter_by(username=username, is_logged_in = True).first()
-
-    return user 
+    user = session.query(Employee).filter_by(employee_id = user_id, is_logged_in = True).first()
+    if user:
+        st.session_state["authentication_status"] = True
+        st.session_state["username"] = user.username
+        st.session_state["name"] = user.name
+        st.session_state["role"] = user.role.value
+        return user
+    
+    return None

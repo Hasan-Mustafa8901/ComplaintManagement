@@ -8,7 +8,8 @@ user = require_login()  # any logged-in user can access
 
 # --- Header ---
 # inject_header_css()
-render_header(username='Hasan')
+render_header(username=str(user.name))
 st.header("Dashboard")
+st.sidebar.write(user)
     
 st.image(r"C:\Users\hasan\DataScience\Work\ComplaintManagement\assets\work-in-progress.png",channels='BGR')

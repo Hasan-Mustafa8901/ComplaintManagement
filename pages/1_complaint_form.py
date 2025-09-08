@@ -12,11 +12,10 @@ from utils.page_guard import require_login
 
 # # --- Header ---
 st.set_page_config(page_title="Form",page_icon="📃")
+user =  require_login()  # any logged-in user can access
+render_header(username=str(user.name))
 
-user = require_login()  # any logged-in user can access
 
-# inject_header_css()
-render_header(username='Hasan')
 # Sidebar navigation
 pages = {
     "Dealership Details": dealer_showroom_details.show,
@@ -30,6 +29,7 @@ pages = {
 
 choice = st.sidebar.radio("Navigate to:", list(pages.keys()))
 pages[choice.title()]()   # Render selected page
+st.sidebar.write(user)
 
 # if "form_page" not in st.session_state:
 #     st.session_state["form_page"] = "Dealership Details"

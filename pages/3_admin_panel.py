@@ -6,20 +6,27 @@ from services.db.database import SessionLocal
 from services.db import crud, models
 from services.ui.header import render_header
 from utils.page_guard import require_login
+# from utils.authentication import get_current_user
+
 st.set_page_config(page_title="Admin Panel",page_icon="⚙️")
 
 user= require_login(role="admin")  # any logged-in user can access
 
 # --- Header ---
-# inject_header_css()
-render_header(username=st.session_state.get("name"))
+
+render_header(username=st.session_state.get("name",""))
+
+st.sidebar.write(user)
+if not user:
+    st.error("🔒 Please login first.")
+    st.stop()
 
 st.title("⚙️ Admin Panel")
 
 session = SessionLocal()
 
 # --------------------------------------
-# 🔍 FILTERS
+#                FILTERS
 # --------------------------------------
 with st.expander("Filters", expanded=True):
     col1, col2, col3, col4 = st.columns([2,2,2,3])
