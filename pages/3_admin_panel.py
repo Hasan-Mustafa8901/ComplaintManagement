@@ -6,17 +6,22 @@ from services.db.database import SessionLocal
 from services.db import crud, models
 from services.ui.header import render_header
 from utils.page_guard import require_login
-# from utils.authentication import get_current_user
+from utils.authentication import hash_password
+import time
 
 st.set_page_config(page_title="Admin Panel",page_icon="⚙️")
 
-user= require_login(role="admin")  # any logged-in user can access
+user= require_login(role=models.Role.ADMIN)  # any logged-in user can access
 
 # --- Header ---
 
-render_header(username=st.session_state.get("name",""))
+render_header(username=str(user.name))
 
-st.sidebar.write(user)
+with st.sidebar:
+    with st.container(border=True,gap=None,vertical_alignment="distribute"):
+        st.write(f"**Name** : {user.name}")
+        st.write(f"**Username** : {user.username}")
+        st.write(f"**Role** : {user.role.value}")
 if not user:
     st.error("🔒 Please login first.")
     st.stop()
@@ -144,6 +149,141 @@ if next_.button("Next \t ➡",use_container_width=True):
     st.session_state.admin_page = min(total_pages, page+1)
     st.rerun()
 
+# Fetch Employees
+employees = crud.get_all_employees(session=session)
+# Converting it to dataframe
+employees_df = pd.DataFrame([{
+    "employee_id": e.employee_id,
+    "name": e.name,
+    "username": e.username,
+    "role": e.role.value if e.role else None,   # ✅ store Enum as string
+    "Showroom":e.showroom.name if e.showroom else None
+} for e in employees])
+
+showrooms = session.query(models.Showroom).all()
+showroom_names = [s.name for s in showrooms]
+showroom_map = {s.name : s.showroom_id for s in showrooms} # id -> Name
+st.subheader("Employee Records")
+edited_df = st.data_editor(
+    employees_df,
+    num_rows="dynamic",
+    use_container_width=True,
+    key="employee_editor",
+    hide_index=True,
+    column_config={
+        "role": st.column_config.SelectboxColumn(
+            "Role",
+            options=[r.value for r in models.Role],   # ✅ use Enum values directly
+            required=True
+        ),
+        "showroom": st.column_config.TextColumn(
+            "Showroom"
+        )
+    }
+)
+col1, col2, col3 = st.columns([1,2,1])
+
+with col1:
+    st.markdown("<div style='height: 27.5px'></div>",unsafe_allow_html=True)
+    if st.button("💾 Save Changes",use_container_width=True):
+        changes = edited_df.to_dict("records")
+
+        for row in changes:
+            emp_id = row["employee_id"]
+            # Update existing employee
+            employee = session.query(crud.Employee).filter_by(employee_id=emp_id).first()
+            if employee:
+                employee.name = row["name"]
+                employee.username = row["username"]
+                employee.role = models.Role(row["role"])  # ✅ convert back to Enum
+                employee.password_hash = hash_password(row["password"])
+            else:
+                new_emp = models.Employee(
+                    name=row["name"],
+                    username=row["username"],
+                    role=models.Role(row["role"]),   # ✅ convert back to Enum
+                    password_hash=hash_password(row["password"]) if row["password"] else None
+                )
+                session.add(new_emp)
+        session.commit()
+        st.success("✅ Employee records updated successfully!")
+with col2:
+    del_emp_id = st.text_input("**Employee ID to be Deleted**")
+
+with col3:
+    st.markdown("<div style='height: 27.5px'></div>", unsafe_allow_html=True)
+
+    @st.dialog("⚠️ Confirm Deletion")
+    def confirm_delete(emp_id):
+        st.write(f"Are you sure you want to delete **{emp_id}** from the records?")
+        
+        col_a, col_b = st.columns(2)
+        with col_a:
+            if st.button("✅ Yes, Delete", use_container_width=True):
+                user = session.query(models.Employee).filter_by(employee_id=emp_id).first()
+                if user:
+                    session.delete(user)
+                    session.commit()
+                    # Make success span full width
+                    st.success(f"Employee '{user.name}' deleted successfully.", icon="✅")
+                    time.sleep(1.5)
+                    st.rerun()
+                else:
+                    st.error(f"No employee found with ID {emp_id}", icon="🚫")
+        with col_b:
+            if st.button("❌ Cancel", use_container_width=True):
+                st.rerun()
+
+    # Main delete button (with validation check)
+    if st.button(":red[Delete From Record]", use_container_width=True):
+        if not del_emp_id:
+            st.error("Please enter an Employee ID before deleting.", icon="⚠️")
+        else:
+            confirm_delete(del_emp_id)
+
+
+
+# --------------------------------------
+# ➕ Add New Employee
+# --------------------------------------
+st.subheader("Add New Employee")
+
+# Fetch all showrooms for dropdown
+showroom_options = {s.name: s.showroom_id for s in showrooms}
+
+with st.form("add_employee_form", clear_on_submit=True):
+    col1, col2 = st.columns(2)
+    with col1:
+        new_name = st.text_input("Full Name", key="new_name")
+        new_username = st.text_input("Username", key="new_username")
+        new_showroom = st.selectbox("Showroom", options=list(showroom_options.keys()), key="new_showroom")
+    with col2:
+        new_role = st.selectbox("Role", options=[r.value for r in models.Role], key="new_role")
+        new_password = st.text_input("Password", type="password", key="new_password")
+
+    submitted = st.form_submit_button("➕ Create Employee")
+
+    if submitted:
+        if not new_name or not new_username or not new_password:
+            st.error("❌ Name, Username and Password are required.")
+        else:
+            # Check if username already exists
+            existing = session.query(models.Employee).filter_by(username=new_username).first()
+            if existing:
+                st.error(f"⚠️ Username '{new_username}' already exists.")
+            else:
+                new_emp = models.Employee(
+                    name=new_name,
+                    username=new_username,
+                    role=models.Role(new_role),
+                    password_hash=hash_password(new_password),
+                    showroom_id=showroom_options[new_showroom]  # ✅ link to showroom
+                )
+                session.add(new_emp)
+                session.commit()
+                st.success(f"✅ Employee '{new_name}' created successfully in {new_showroom} as {new_role}.")
+                time.sleep(2)
+                st.rerun()  # refresh table above
+
+
 session.close()
-
-
