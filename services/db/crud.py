@@ -1,4 +1,4 @@
-from .models import Dealership, Showroom, Complaint
+from .models import Dealership, Showroom, Complaint, Employee
 from .database import SessionLocal
 from sqlalchemy.orm import Session,joinedload
 from datetime import datetime
@@ -119,3 +119,5 @@ def query_complaints(session, filters=None, offset=0, limit=50):
     rows = q.order_by(models.Complaint.complaint_code).offset(offset).limit(limit).all()
     return rows, total
 
+def get_all_employees(session: Session):
+    return session.query(Employee).all()

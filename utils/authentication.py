@@ -8,6 +8,12 @@ import bcrypt
 
 cookie_controller = CookieController()
 
+def hash_password(password: str) -> str:
+    '''Hash a password using bcrypt.'''
+    salt = bcrypt.gensalt()
+    hashed = bcrypt.hashpw(password.encode("utf-8"),salt)
+    return hashed.decode("utf-8")
+
 def login_user(username: str, password: str)-> bool:
 
     session: Session = SessionLocal()
