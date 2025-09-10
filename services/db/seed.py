@@ -1,6 +1,6 @@
 from services.db.database import init_db, SessionLocal
 from services.db.models import Dealership, Showroom,Employee,Role
-import streamlit_authenticator as stauth
+from utils.authentication import hash_password
 dealerships = {
     "BR Hyundai": ["BR-GNR", "BR-MHN", "BR-SHN"],
     "JSV Hyundai": ["JSV-GMT", "JSV-RR"],
@@ -33,8 +33,9 @@ def seed_database():
                 session.add(Showroom(name=showroom_name, dealership_id=dealer.dealership_id))
 
     passwords = [e["password"] for e in employees]
-    hasher = stauth.Hasher()
-    hashed_passwords = hasher.hash_list(passwords)
+    hashed_passwords=[]
+    for password in passwords:
+        hashed_passwords.append(hash_password(password))
 
     for emp, hash_pw in zip(employees,hashed_passwords):
         exists = session.query(Employee).filter_by(username=emp["username"]).first()
