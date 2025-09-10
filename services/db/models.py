@@ -17,12 +17,12 @@ class Role(enum.Enum):
     ADMIN = "admin"
 
 class Status(enum.Enum):
-    ESCALATED = 'escalated'
-    RESOLVED = 'resolved'
-    UNRESOLVED = 'unresolved'
-    DETAILS_PENDING_FROM_COMPLAINANT = "Details pending from complainant"
-    PENDING_WITH_COMPLAINEE = "Pending with complainee"
-    PENDING_WITH_COMPLAINEE_STATION_TEAM = "Pending with complainee station team"
+    ESCALATED = 'Escalated'
+    RESOLVED = 'Resolved'
+    UNRESOLVED = 'Unresolved'
+    DETAILS_PENDING_FROM_COMPLAINANT = "Details Pending From Complainant"
+    PENDING_WITH_COMPLAINEE = "Pending With Complainee"
+    PENDING_WITH_COMPLAINEE_STATION_TEAM = "Pending With Complainee Station Team"
 
 # ----------------------------------
 #       Dealership & Showroom

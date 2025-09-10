@@ -124,7 +124,9 @@ with colB:
             if comp:
                 comp.status = models.Status.RESOLVED
         session.commit()
-        st.success(f"Marked {len(selected_codes)} complaints as Resolved")
+        st.success(f"Marked {len(selected_codes)} complagitints as Resolved")
+        time.sleep(1)
+        st.rerun()
 
 with colC:
     st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
