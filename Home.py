@@ -54,57 +54,14 @@ else:
             layout="wide",
             initial_sidebar_state="expanded"
         )
-    # place this once (immediately after set_page_config or before rendering UI)
-    # st.markdown("""
-    # <style>
-    # /* --- Only make main-area buttons large --- */
-    # /* 'main' targets the app body; this avoids touching sidebar buttons */
-    # main div.stButton > button {
-    #     margin: 10px;
-    #     height: 200px;
-    #     width: 100%;
-    #     border: 1px solid;
-    #     border-radius: 20px;
-    #     display: flex;
-    #     align-items: center;
-    #     justify-content: center;
-    # }
-
-    # /* Button label inside main area */
-    # main div.stButton > button p {
-    #     font-size: 30px !important;
-    #     margin: 0;
-    # }
-
-    # /* --- Keep sidebar buttons normal (Logout etc) --- */
-    # div[data-testid="stSidebar"] div.stButton > button {
-    #     height: auto !important;
-    #     width: auto !important;
-    #     font-size: 14px !important;
-    #     padding: 0.35rem 0.7rem !important;
-    #     border-radius: 8px !important;
-    # }
-    # </style>
-    # """, unsafe_allow_html=True)
-
+    
     with st.sidebar:
         st.empty()
         with st.container(border=True,gap=None,vertical_alignment="distribute"):
             st.write(f"**Name** : {user.name}")
             st.write(f"**Username** : {user.username}")
             st.write(f"**Role** : {user.role.value}")
-# st.markdown(
-#         """
-#         <h1 style="text-align:center; color:black;">
-#             📄 Complaint Management System
-#         </h1>
-#         <p style="text-align:center; color:gray; font-size:16px;">
-#             Streamline complaint handling across dealerships and showrooms
-#         </p>
-#         """,
-#         unsafe_allow_html=True
-#     )
-# st.markdown("---")
+
 # ------------------------------------
 # Dashboard UI
 # ------------------------------------
@@ -131,10 +88,14 @@ else:
         # st.bar_chart(df_time.set_index("Month"))
         chart = (
         alt.Chart(df_time)
-        .mark_bar()
+        .mark_bar(cornerRadiusTopLeft=8,cornerRadiusTopRight=8)
         .encode(
-            x=alt.X("Month", sort=None, axis=alt.Axis(labelAngle=0)),  # 👈 labelAngle=0 makes labels horizontal
-            y="Complaints"
+            x=alt.X("Month", sort=None, axis=alt.Axis(labelAngle=0,
+                                                      labelColor="black",
+                                                      labelFontSize=14)),  # 👈 labelAngle=0 makes labels horizontal
+            y="Complaints",
+            tooltip=["Month","Complaints"],
+            color=alt.value("#247fd4")
         )
         .properties(width="container", height=400)
         )
@@ -177,10 +138,10 @@ else:
         if st.button("Dashboard", use_container_width=True):
             st.switch_page("pages/2_dashboard.py")
     with col3:
-        # if user.role.value == "admin":
+        if user.role.value == "admin":
             if st.button("Admin Panel", use_container_width=True):
                 st.switch_page("pages/3_admin_panel.py")
-        # else:
-        #     st.info("🔒 Admin Panel (restricted)")
+        else:
+            st.info("🔒 Admin Panel (restricted)")
 
     st.markdown("---")

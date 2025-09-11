@@ -9,7 +9,7 @@ from utils.page_guard import require_login
 from utils.authentication import hash_password
 import time
 
-st.set_page_config(page_title="Admin Panel",page_icon="⚙️")
+st.set_page_config(page_title="Admin Panel",page_icon="⚙️",layout="wide")
 
 user= require_login(role=models.Role.ADMIN)  # any logged-in user can access
 

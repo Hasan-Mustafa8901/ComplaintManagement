@@ -11,7 +11,7 @@ from services.ui.header import render_header
 from utils.page_guard import require_login
 
 # # --- Header ---
-st.set_page_config(page_title="Form",page_icon="📃")
+st.set_page_config(page_title="Form",page_icon="📃",layout="wide")
 user =  require_login()  # any logged-in user can access
 render_header(username=str(user.name))
 
