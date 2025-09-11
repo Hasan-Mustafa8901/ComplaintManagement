@@ -6,7 +6,8 @@ import time
 from datetime import datetime
 import pandas as pd
 import altair as alt
-from streamlit_option_menu import option_menu   
+from streamlit_option_menu import option_menu  
+from services.db import crud 
 
 # --- HEADER ---
 render_header(username=st.session_state.get("name",""))
@@ -14,7 +15,7 @@ st.markdown("""
 <style>
 /* Remove extra space between custom header and Streamlit content */
 .block-container {
-    padding-top: 0rem !important;  /* reduce from default ~6rem */
+    padding-top: 1.5rem !important;  /* reduce from default ~6rem */
 }
 </style>
 """, unsafe_allow_html=True)
@@ -47,37 +48,50 @@ else:
         st.sidebar.markdown("</div>",unsafe_allow_html=True)
         st.rerun()
 
-    # --- Main content ---
-    st.set_page_config(
-            page_title="Complaint Management System",
-            page_icon="📃",
-            layout="wide",
-            initial_sidebar_state="expanded"
-        )
-    
     with st.sidebar:
         st.empty()
         with st.container(border=True,gap=None,vertical_alignment="distribute"):
             st.write(f"**Name** : {user.name}")
             st.write(f"**Username** : {user.username}")
             st.write(f"**Role** : {user.role.value}")
+#     # --- Main content ---
+    st.set_page_config(
+             page_title="Complaint Management System",
+             page_icon="📃",
+             layout="wide",
+             initial_sidebar_state="expanded"
+         )
 
 # ------------------------------------
 # Dashboard UI
 # ------------------------------------
 
-    st.header("Dashboard")
-
+    showroom_name = "BR-SHN"
+    metrics = crud.get_complaints_per_status(showroom_name)
+    against = crud.get_complaints_against(showroom_name)
+    filed = crud.get_complaints_filed(showroom_name)
     # ----- Top Metrics -------
-    col1,col2,col3,col4 = st.columns(4)
-    col1.metric("**Total Complaints**", 5)
-    col2.metric("**Escalted**", 2)
-    col3.metric("**Resolved**", 3)
-    col4.metric("**Pending**", 0) 
-
-    
-
-        # Panels
+    col1,col2,col3,col4,col5,col6 = st.columns(6)
+    col1.metric("**Total Complaints**", metrics["total"],border=True)
+    col2.metric("**Escalted**", metrics["escalated"],border=True)
+    col3.metric("**Resolved**", metrics["resolved"],border=True)
+    col4.metric("**Unresolved**",metrics["unresolved"],border=True)
+    col5.metric("**Pending with Complainee**", metrics["pending_complainee"],border=True) 
+    col6.metric("**Pending with Complainee Station Team**", metrics["pending_team"],help="Pending with Complainee Station Team",border=True) 
+    # ------- Complaints table -------
+    comp_against_me, comp_filed = st.columns(2)
+    with comp_against_me:
+        # Add a if condition for no Complaints
+        st.subheader(f"Complaint against {showroom_name}")
+        df_against=pd.DataFrame(against)
+        st.dataframe(df_against,hide_index=True)
+    with comp_filed:
+        # Add a if condition for no Complaints
+        st.subheader(f"Complaint filed by {showroom_name}")
+        df_filed = pd.DataFrame(filed)
+        st.dataframe(df_filed,hide_index=True)
+        
+            # Panels
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
         if st.button("Complaint Form", use_container_width=True):
@@ -91,5 +105,4 @@ else:
                 st.switch_page("pages/3_admin_panel.py")
         else:
             st.info("🔒 Admin Panel (restricted)")
-
     st.markdown("---")

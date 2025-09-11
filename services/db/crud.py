@@ -1,6 +1,7 @@
 from .models import Dealership, Showroom, Complaint, Employee
 from .database import SessionLocal
-from sqlalchemy.orm import Session,joinedload
+from sqlalchemy import func
+from sqlalchemy.orm import Session,joinedload,aliased
 from datetime import datetime
 from . import models
 
@@ -121,3 +122,102 @@ def query_complaints(session, filters=None, offset=0, limit=50):
 
 def get_all_employees(session: Session):
     return session.query(Employee).all()
+
+def get_complaints_per_status(showroom_name: str):
+    """Return complaint KPIs for a given showroom (by showroom name)."""
+    session:Session = SessionLocal()
+    
+    showroom = session.query(Showroom).filter(Showroom.name == showroom_name).first()
+
+    if not showroom:
+        return {k: 0 for k in ["total","escalated","unresolved","resolved","pending_complainee","pending_team"]}
+    
+    sid = showroom.showroom_id
+
+    total = session.query(func.count(Complaint.complaint_id)).filter((Complaint.complainant_showroom_id==sid) | 
+    (Complaint.complainee_showroom_id==sid)
+    ).scalar()
+
+    escalated = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainee_showroom_id==sid,
+        Complaint.status==models.Status.ESCALATED
+    ).scalar()
+
+    unresolved = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainee_showroom_id==sid,
+        Complaint.status==models.Status.UNRESOLVED
+    ).scalar()
+
+    resolved = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complaint_id==sid,
+        Complaint.status==models.Status.RESOLVED
+    ).scalar()
+
+    pending_complainee = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complaint_id==sid,
+        Complaint.status==models.Status.PENDING_WITH_COMPLAINEE
+    ).scalar()
+
+    pending_team = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complaint_id==sid,
+        Complaint.status==models.Status.PENDING_WITH_COMPLAINEE_STATION_TEAM
+    ).scalar()
+
+    return {
+        "total" : total,
+        "escalated":escalated,
+        "unresolved":unresolved,
+        "resolved" : resolved,
+        "pending_complainee" : pending_complainee,
+        "pending_team":pending_team
+    }
+
+
+# ---------------------------
+# Complaints Against Showroom
+# ---------------------------
+def get_complaints_against(showroom_name: str):
+    """Complaints where this showroom is the complainee."""
+    ComplainantShowroom = aliased(models.Showroom)
+    ComplaineeShowroom = aliased(models.Showroom)
+
+    session: Session= SessionLocal()
+
+    q = (
+        session.query(
+        models.Complaint.complaint_code.label("Complaint ID"),
+        ComplainantShowroom.name.label("Complainant"),
+        models.Customer.customer_name.label("Customer Name"),
+        models.Booking.booking_file_number.label("Booking File Number")
+        )
+    .select_from(models.Complaint)
+    .join(ComplainantShowroom,models.Complaint.complainant_showroom_id == ComplainantShowroom.showroom_id) \
+    .join(models.Customer,models.Complaint.customer_id == models.Customer.customer_id) \
+    .join(ComplaineeShowroom, models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
+    .outerjoin(models.Booking, models.Complaint.booking_id==models.Booking.booking_id) \
+    .filter(ComplaineeShowroom.name==showroom_name)
+    )
+
+    return q.all()
+# ---------------------------
+# Complaints Filed by Showroom
+# ---------------------------
+def get_complaints_filed(showroom_name: str):
+    """Complaints where this showroom is the complainant."""
+    ComplainantShowroom = aliased(models.Showroom)
+    ComplaineeShowroom = aliased(models.Showroom)
+    session: Session = SessionLocal()
+
+    q = (
+        session.query(
+        models.Complaint.complaint_code.label("Complaint ID"),
+        ComplaineeShowroom.name.label("Complainee"),
+        models.Customer.customer_name.label("Customer Name"),
+        models.Complaint.status.label("Status")) \
+    .select_from(models.Complaint) \
+    .join(ComplaineeShowroom, models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
+    .join(models.Customer, models.Complaint.customer_id == models.Customer.customer_id) \
+    .join(ComplainantShowroom, models.Complaint.complainant_showroom_id == ComplainantShowroom.showroom_id) \
+    .filter(ComplainantShowroom.name == showroom_name)
+    )
+    return q.all()
