@@ -16,7 +16,7 @@ st.sidebar.write(user)
 # ----- Charts -------------
 col_a, col_b = st.columns(2)
 
-with co_a:
+with col_a:
     st.subheader("Complaint Over Time")
     # Placeholder : Data Frame
     df_time = pd.DataFrame({
