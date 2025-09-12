@@ -1,6 +1,6 @@
 from .models import Dealership, Showroom, Complaint, Employee
 from .database import SessionLocal
-from sqlalchemy import func
+from sqlalchemy import func,cast,String
 from sqlalchemy.orm import Session,joinedload,aliased
 from datetime import datetime
 from . import models
@@ -213,7 +213,7 @@ def get_complaints_filed(showroom_name: str):
         models.Complaint.complaint_code.label("Complaint ID"),
         ComplaineeShowroom.name.label("Complainee"),
         models.Customer.customer_name.label("Customer Name"),
-        models.Complaint.status.label("Status")) \
+        cast(models.Complaint.status,String).label("Status")) \
     .select_from(models.Complaint) \
     .join(ComplaineeShowroom, models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
     .join(models.Customer, models.Complaint.customer_id == models.Customer.customer_id) \
