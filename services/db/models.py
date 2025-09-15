@@ -98,6 +98,7 @@ class Employee(Base):
 
     # Relationship
     showroom = relationship("Showroom", back_populates="employees")
+    filed_complaints = relationship("Complaint",back_populates="filed_by_employee")
 
     def __repr__(self):
         return f"<Employee(id={self.employee_id}, name={self.name}, role={self.role}, showroom_id={self.showroom_id})>"
@@ -245,6 +246,8 @@ class Complaint(Base):
     remark_id = Column(Integer, ForeignKey("remarks.remark_id"))
     booking_id = Column(Integer, ForeignKey("bookings.booking_id"))
 
+    filed_by = Column(Integer,ForeignKey("employees.employee_id"),nullable=False)
+
     # Relationships: Dealership
     complainant_dealership_rel = relationship(
         "Dealership", foreign_keys=[complainant_dealership_id], back_populates="complaints_as_complainant"
@@ -267,6 +270,8 @@ class Complaint(Base):
     quotation = relationship("Quotation", back_populates="complaints")
     remark = relationship("Remark", back_populates="complaints")
     booking = relationship("Booking", back_populates="complaint")
+
+    filed_by_employee = relationship("Employee",back_populates="filed_complaints")
 
     def __repr__(self):
         return f"<Complaint(id={self.complaint_id}, customer_id={self.customer_id})>"
