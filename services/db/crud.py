@@ -183,43 +183,44 @@ def complaint_metrics_for_showroom(showroom_name: str):
         "against_active": against_active,
         "resolved_this_month":resolved_this_month
     }
-def get_complaints_per_status(showroom_name: str):
-    """Return complaint KPIs for a given showroom (by showroom name)."""
+
+
+def get_complaints_per_status():
+    """Returns the number of complaints, total and at each status."""
     session:Session = SessionLocal()
-    
-    showroom = session.query(Showroom).filter(Showroom.name == showroom_name).first()
+    today = date.today()
+    current_year, current_month = today.year, today.month
 
-    if not showroom:
-        return {k: 0 for k in ["total","escalated","unresolved","resolved","pending_complainee","pending_team"]}
-    
-    sid = showroom.showroom_id
-
-    total = session.query(func.count(Complaint.complaint_id)).filter((Complaint.complainant_showroom_id==sid) | 
-    (Complaint.complainee_showroom_id==sid)
-    ).scalar()
+    total = session.query(func.count(Complaint.complaint_id)).filter(
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}").scalar()
 
     escalated = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complainee_showroom_id==sid,
-        Complaint.status==models.Status.ESCALATED
-    ).scalar()
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+        Complaint.status==models.Status.ESCALATED).scalar()
 
     unresolved = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complainee_showroom_id==sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
         Complaint.status==models.Status.UNRESOLVED
     ).scalar()
 
     resolved = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complainee_showroom_id==sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
         Complaint.status==models.Status.RESOLVED
     ).scalar()
 
     pending_complainee = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complainee_showroom_id==sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
         Complaint.status==models.Status.PENDING_WITH_COMPLAINEE
     ).scalar()
 
     pending_team = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complainee_showroom_id==sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
         Complaint.status==models.Status.PENDING_WITH_COMPLAINEE_STATION_TEAM
     ).scalar()
 

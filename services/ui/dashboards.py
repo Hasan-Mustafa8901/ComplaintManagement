@@ -32,13 +32,12 @@ def render_user_dashboard(user: Employee):
 
 def render_admin_dashboard(): 
     '''This method renders landing page for the Admin.'''
-    showroom_name = "BR-SHN"
-    metrics = crud.get_complaints_per_status(showroom_name)
+    metrics = crud.get_complaints_per_status()
     # ----- Top Metrics -------
     col1,col2,col3,col4,col5,col6 = st.columns(6)
-    col1.metric("**Total Complaints**", metrics["total"],border=True)
+    col1.metric("**Total Complaints**", metrics["total"],border=True,help="Total Complaints Filed This Month")
     col2.metric("**Escalted**", metrics["escalated"],border=True)
     col3.metric("**Resolved**", metrics["resolved"],border=True)
     col4.metric("**Unresolved**",metrics["unresolved"],border=True)
-    col5.metric("**Pending with Complainee**", metrics["pending_complainee"],border=True) 
-    col6.metric("**Pending with Complainee Station Team**", metrics["pending_team"],help="Pending with Complainee Station Team",border=True) 
+    col5.metric("**Pending(Complainee)**", metrics["pending_complainee"],border=True,help="Pending with Complainee") 
+    col6.metric("**Pending(Complainee Station Team)**", metrics["pending_team"],help="Pending with Complainee Station Team",border=True) 
