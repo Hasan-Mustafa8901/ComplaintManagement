@@ -33,7 +33,7 @@ def show():
             st.session_state['booking_details'] = {
                 'booking_file_number': booking_file_number,
                 'booking_date':booking_date,
-                'booking_amt':booking_amt,
+                'booking_amt':booking_amt, 
                 'receipt_number' :receipt_number,
                 'mode_of_payment' : mode_of_payment,
                 'instrument_date' : instrument_date,

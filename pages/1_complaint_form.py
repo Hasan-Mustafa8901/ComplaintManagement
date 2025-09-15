@@ -12,6 +12,15 @@ from utils.page_guard import require_login
 
 # # --- Header ---
 st.set_page_config(page_title="Form",page_icon="📃",layout="wide")
+st.markdown("""
+<style>
+/* Remove extra space between custom header and Streamlit content */
+.block-container {
+    padding-top: 0.9rem !important;  /* reduce from default ~6rem */
+}
+</style>
+""", unsafe_allow_html=True)
+
 user =  require_login()  # any logged-in user can access
 render_header(username=str(user.name))
 

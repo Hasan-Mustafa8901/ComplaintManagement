@@ -16,6 +16,15 @@ user= require_login(role=models.Role.ADMIN)  # any logged-in user can access
 # --- Header ---
 
 render_header(username=str(user.name))
+st.markdown("""
+<style>
+/* Remove extra space between custom header and Streamlit content */
+.block-container {
+    padding-top: 0.9rem !important;  /* reduce from default ~6rem */
+}
+</style>
+""", unsafe_allow_html=True)
+
 
 with st.sidebar:
     with st.container(border=True,gap=None,vertical_alignment="distribute"):

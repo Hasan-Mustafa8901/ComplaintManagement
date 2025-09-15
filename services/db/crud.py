@@ -2,7 +2,7 @@ from .models import Dealership, Showroom, Complaint, Employee
 from .database import SessionLocal
 from sqlalchemy import func,cast,String
 from sqlalchemy.orm import Session,joinedload,aliased
-from datetime import datetime
+from datetime import datetime,date
 from . import models
 
 def get_all_dealerships():
@@ -123,6 +123,66 @@ def query_complaints(session, filters=None, offset=0, limit=50):
 def get_all_employees(session: Session):
     return session.query(Employee).all()
 
+def complaint_metrics_for_showroom(showroom_name: str):
+    """Return complaint KPIs for this month for a given showroom (by showroom name)."""
+    session: Session = SessionLocal()
+
+    # Get the showroom
+    showroom = session.query(Showroom).filter(Showroom.name == showroom_name).first()
+    if not showroom:
+        return {
+            "filed_this_month": 0,
+            "against_this_month": 0,
+            "filed_active": 0,
+            "against_active": 0
+        }
+
+    sid = showroom.showroom_id
+    today = date.today()
+    current_year, current_month = today.year, today.month
+
+    # --- Complaints filed by this showroom ---
+    filed_this_month = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainant_showroom_id == sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}"
+    ).scalar()
+
+    filed_active = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainant_showroom_id == sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+        Complaint.status != models.Status.RESOLVED
+    ).scalar()
+
+    # --- Complaints against this showroom ---
+    against_this_month = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainee_showroom_id == sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}"
+    ).scalar()
+
+    against_active = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainee_showroom_id == sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+        Complaint.status != models.Status.RESOLVED
+    ).scalar()
+
+    resolved_this_month = session.query(func.count(Complaint.complaint_id)).filter(
+        Complaint.complainee_showroom_id == sid,
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+        Complaint.status == models.Status.RESOLVED
+    ).scalar()
+
+    return {
+        "filed_this_month": filed_this_month,
+        "against_this_month": against_this_month,
+        "filed_active": filed_active,
+        "against_active": against_active,
+        "resolved_this_month":resolved_this_month
+    }
 def get_complaints_per_status(showroom_name: str):
     """Return complaint KPIs for a given showroom (by showroom name)."""
     session:Session = SessionLocal()
@@ -149,17 +209,17 @@ def get_complaints_per_status(showroom_name: str):
     ).scalar()
 
     resolved = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complaint_id==sid,
+        Complaint.complainee_showroom_id==sid,
         Complaint.status==models.Status.RESOLVED
     ).scalar()
 
     pending_complainee = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complaint_id==sid,
+        Complaint.complainee_showroom_id==sid,
         Complaint.status==models.Status.PENDING_WITH_COMPLAINEE
     ).scalar()
 
     pending_team = session.query(func.count(Complaint.complaint_id)).filter(
-        Complaint.complaint_id==sid,
+        Complaint.complainee_showroom_id==sid,
         Complaint.status==models.Status.PENDING_WITH_COMPLAINEE_STATION_TEAM
     ).scalar()
 
@@ -177,7 +237,7 @@ def get_complaints_per_status(showroom_name: str):
 # Complaints Against Showroom
 # ---------------------------
 def get_complaints_against(showroom_name: str):
-    """Complaints where this showroom is the complainee."""
+    """Complaints where this showroom is the complainee and the complaints are not resolved."""
     ComplainantShowroom = aliased(models.Showroom)
     ComplaineeShowroom = aliased(models.Showroom)
 
@@ -195,7 +255,8 @@ def get_complaints_against(showroom_name: str):
     .join(models.Customer,models.Complaint.customer_id == models.Customer.customer_id) \
     .join(ComplaineeShowroom, models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
     .outerjoin(models.Booking, models.Complaint.booking_id==models.Booking.booking_id) \
-    .filter(ComplaineeShowroom.name==showroom_name)
+    .filter(ComplaineeShowroom.name==showroom_name,
+            Complaint.status != models.Status.RESOLVED) # Returns only those complaints that are not resolved.
     )
 
     return q.all()
@@ -203,7 +264,7 @@ def get_complaints_against(showroom_name: str):
 # Complaints Filed by Showroom
 # ---------------------------
 def get_complaints_filed(showroom_name: str):
-    """Complaints where this showroom is the complainant."""
+    """Complaints where this showroom is the complainant and the complaints are not resolved."""
     ComplainantShowroom = aliased(models.Showroom)
     ComplaineeShowroom = aliased(models.Showroom)
     session: Session = SessionLocal()
@@ -218,6 +279,7 @@ def get_complaints_filed(showroom_name: str):
     .join(ComplaineeShowroom, models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
     .join(models.Customer, models.Complaint.customer_id == models.Customer.customer_id) \
     .join(ComplainantShowroom, models.Complaint.complainant_showroom_id == ComplainantShowroom.showroom_id) \
-    .filter(ComplainantShowroom.name == showroom_name)
+    .filter(ComplainantShowroom.name == showroom_name,
+            Complaint.status != models.Status.RESOLVED)
     )
     return q.all()
