@@ -5,7 +5,7 @@ import pandas as pd
 
 def render_user_dashboard(user: Employee):
     '''This method renders landing page for USER.'''
-    showroom_name = "BR-SHN"
+    showroom_name = str(user.showroom.name)
     showroom_metrics = crud.complaint_metrics_for_showroom(showroom_name)
     against = crud.get_complaints_against(showroom_name)
     filed = crud.get_complaints_filed(showroom_name)

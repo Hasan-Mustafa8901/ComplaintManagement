@@ -74,6 +74,7 @@ def get_current_user():
     user = session.query(Employee).filter_by(employee_id = user_id, is_logged_in = True).first()
     if user:
         st.session_state["authentication_status"] = True
+        st.session_state["showroom"] = user.showroom
         st.session_state["username"] = user.username
         st.session_state["name"] = user.name
         st.session_state["role"] = user.role.value

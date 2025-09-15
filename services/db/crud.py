@@ -134,7 +134,8 @@ def complaint_metrics_for_showroom(showroom_name: str):
             "filed_this_month": 0,
             "against_this_month": 0,
             "filed_active": 0,
-            "against_active": 0
+            "against_active": 0,
+            "resolved_this_month":0
         }
 
     sid = showroom.showroom_id
@@ -232,6 +233,17 @@ def get_complaints_per_status():
         "pending_complainee" : pending_complainee,
         "pending_team":pending_team
     }
+
+def get_complainant_by_id():
+    '''Returns the number of complaints filed by users.'''
+    session: Session = SessionLocal()
+    today = date.today()
+    current_year, current_month = today.year,today.month
+
+    session.query(func.count(Complaint.complaint_id)).filter(
+        func.strftime("%Y", Complaint.escalated_at) == str(current_year),
+        func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+    ).group_by(Complaint.filed_by).all()
 
 
 # ---------------------------

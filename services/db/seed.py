@@ -10,8 +10,11 @@ dealerships = {
 
 employees = [
     {"username":"admin","password":"Admin@123","name":"Admin","role":Role.ADMIN,"showroom_id":None},
-    {"username":"hasan","password":"Hasan@123","name":"Hasan Mustafa","role":Role.USER,"showroom_id":None}
-
+    {"username":"hasan","password":"Hasan@123","name":"Hasan Mustafa","role":Role.USER,"showroom_id":None},
+    {"username":"user1","password":"user@123","name":"testuser-1","role":Role.USER,"showroom_id":1},
+    {"username":"user2","password":"user@123","name":"testuser-2","role":Role.USER,"showroom_id":4},
+    {"username":"user3","password":"user@123","name":"testuser-3","role":Role.USER,"showroom_id":6},
+    {"username":"user4","password":"user@123","name":"testuser-4","role":Role.USER,"showroom_id":8},
 ]
 def seed_database():
     session = SessionLocal()

@@ -238,6 +238,7 @@ def save_complaint():
             quotation_id=quotation.quotation_id,
             booking_id=booking.booking_id,
             remark_id=remark.remark_id,
+            filed_by=st.session_state["user_id"]
         )
         code, serial = crud.generate_complaint_code(session, complaint)
         complaint.complaint_code = code
