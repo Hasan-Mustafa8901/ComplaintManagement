@@ -34,10 +34,17 @@ def render_admin_dashboard():
     '''This method renders landing page for the Admin.'''
     metrics = crud.get_complaints_per_status()
     # ----- Top Metrics -------
-    col1,col2,col3,col4,col5,col6 = st.columns(6)
-    col1.metric("**Total Complaints**", metrics["total"],border=True,help="Total Complaints Filed This Month")
-    col2.metric("**Escalted**", metrics["escalated"],border=True)
-    col3.metric("**Resolved**", metrics["resolved"],border=True)
-    col4.metric("**Unresolved**",metrics["unresolved"],border=True)
-    col5.metric("**Pending(Complainee)**", metrics["pending_complainee"],border=True,help="Pending with Complainee") 
-    col6.metric("**Pending(Complainee Station Team)**", metrics["pending_team"],help="Pending with Complainee Station Team",border=True) 
+    col01,col02,col03,col04,col05,col06 = st.columns(6)
+    col01.metric("**Total Complaints**", metrics["total"],border=True,help="Total Complaints Filed This Month")
+    col02.metric("**Escalted**", metrics["escalated"],border=True)
+    col03.metric("**Resolved**", metrics["resolved"],border=True)
+    col04.metric("**Unresolved**",metrics["unresolved"],border=True)
+    col05.metric("**Pending(Complainee)**", metrics["pending_complainee"],border=True,help="Pending with Complainee") 
+    col06.metric("**Pending(Complainee Station Team)**", metrics["pending_team"],help="Pending with Complainee Station Team",border=True) 
+
+    col11,col12,col13 = st.columns(3)
+
+    with col11:
+        comps_per_user= crud.get_complainant_by_id()
+        df_comps_per_user=pd.DataFrame(comps_per_user)
+        st.dataframe(df_comps_per_user,hide_index=True)

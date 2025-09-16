@@ -2,7 +2,6 @@
 ##      THIS PAGE MIGHT REQUIRE REFACTORING 
 ##      IF WE DECOUPLE THE FRONTEND FROM THE BACKEND.
 ##
-##
 # complaint_form/review_page.py
 import streamlit as st
 from services.db.database import SessionLocal
@@ -251,5 +250,6 @@ def save_complaint():
         st.error(f"Error saving complaint: {e}")
         return False
     finally:
+        st.rerun()
         session.close()
 

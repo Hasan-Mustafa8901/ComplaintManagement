@@ -53,8 +53,9 @@ with st.expander("Filters", expanded=True):
         options=["All"] + [s.name for s in session.query(models.Showroom).all()]
     )
     status = col3.selectbox(
-        "Status",
-        options=["All"] + [s.value for s in models.Status]  # get from Enum
+    "Status",
+    options=["All"] + list(models.Status),
+    format_func=lambda x: x if isinstance(x, str) else x.value
     )
     query_text = col4.text_input("Search (customer name...)", "")
 
@@ -64,9 +65,9 @@ per_page = st.selectbox("Rows per page", [10,25,50,100],index=0)
 
 # Build filters dict
 filters = {}
-if dealer != "All":
+if str(dealer) != "All":
     filters["dealer"] = session.query(models.Dealership).filter_by(name=dealer).one().dealership_id
-if showroom != "All":
+if str(showroom) != "All":
     filters["showroom"] = session.query(models.Showroom).filter_by(name=showroom).one().showroom_id
 if status != "All":
     filters["status"] = status
