@@ -21,7 +21,7 @@ def show():
 
         # Complainant Showroom
         if complainant_dealership in dealership_names:
-            showrooms = crud.get_showrooms_by_dealership(complainant_dealership)
+            showrooms = crud.get_showrooms_by_dealership(str(complainant_dealership))
             complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
         else:
             complainant_showroom = st.selectbox("Showroom *", ["Select Complainant Showroom"], key = "complainant_showroom")

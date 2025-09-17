@@ -170,14 +170,18 @@ def save_complaint():
 
         # --- Vehicle ---
         v = st.session_state["vehicle_details"]
-        vehicle = models.Vehicle(
-            model_name=v["model_name"],
-            variant=v["variant"],
-            color=v["color"],
-            offered_price=v["offered_price"],
-        )
-        session.add(vehicle)
-        session.flush()
+        if v:
+            vehicle = models.Vehicle(
+                model_name=v["model_name"],
+                variant=v["variant"],
+                color=v["color"],
+                offered_price=v["offered_price"],
+            )
+            session.add(vehicle)
+            session.flush()
+            vehicle_id = vehicle.vehicle_id
+        else:
+            vehicle_id=None
 
         # --- Quotation ---
         q = st.session_state["quotation_details"]

@@ -90,5 +90,5 @@ else:
             if st.button("Admin Panel", use_container_width=True):
                 st.switch_page("pages/3_admin_panel.py")
         else:
-            st.info("Admin Panel (restricted)",icon="🔒")
+            st.info("Admin Panel (Restricted)",icon="🔒")
     st.markdown("---")

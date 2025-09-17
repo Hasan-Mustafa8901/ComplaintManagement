@@ -14,7 +14,7 @@ def render_user_dashboard(user: Employee):
     col1.metric("Total Complaints",showroom_metrics["filed_this_month"],help="Total Complaints Filed This Month")
     col2.metric("Total Complaints Against",showroom_metrics["against_this_month"],help="Total Complaints Against This Month")
     col3.metric("Total Resolved Compliants", showroom_metrics["resolved_this_month"],help="")
-    col4.metric("Active Complaints Filed",showroom_metrics["filed_active"],help="Complaints Filed")
+    col4.metric("Active Complaints Raised",showroom_metrics["filed_active"],help="Complaints Filed")
     col5.metric("Active Complaints Against", showroom_metrics["against_active"], help="Compliants Against")
     # ------- Complaints table -------
     comp_against_me, comp_filed = st.columns(2)
@@ -25,7 +25,7 @@ def render_user_dashboard(user: Employee):
         st.dataframe(df_against,hide_index=True)
     with comp_filed:
         # Add a if condition for no Complaints
-        st.subheader(f"Complaint filed by {showroom_name}")
+        st.subheader(f"Complaint Raised by {showroom_name}")
         df_filed = pd.DataFrame(filed)
         st.dataframe(df_filed,hide_index=True)
 
