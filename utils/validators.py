@@ -20,3 +20,6 @@ def is_valid_aadhar(aadhar: str):
 def is_valid_contact_number(contact_number):
     """Basic validation for contact number (10-15 digits, optional +)."""
     return  bool(re.fullmatch(r"^\+?\d{10}",contact_number))
+def is_valid_pin(code):
+    """Basic validation for PIN code(6 digit)."""
+    return  bool(re.fullmatch(r"^\d{6}",code))
