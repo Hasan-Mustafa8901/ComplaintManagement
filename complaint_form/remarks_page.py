@@ -15,7 +15,9 @@ def show():
         remarks_by_aa = st.text_area("Remarks by AA at Complainant", placeholder= "Enter Remarks by Complainant")
         complaint_raised_date = st.date_input("Date of Complaint Raised", format="DD/MM/YYYY",max_value=datetime.now(), min_value= datetime(1900, 1, 1, 0, 0, 0))
 
-    colPrev,colNext = st.columns([1,1],vertical_alignment='bottom')
+    st.markdown("---")
+
+    *colPrev,colNext = st.columns(3,vertical_alignment='bottom')
     with colNext:
         if st.button("Save",use_container_width=True):
             st.session_state['remarks_page'] = {

@@ -10,7 +10,6 @@ def show():
                 }
                 </style>
                 """, unsafe_allow_html=True)
-    # st.set_page_config(page_title="Booking Details", layout="wide")
     st.header("Booking Details")
 
     col1,col2 = st.columns(2)
@@ -20,6 +19,7 @@ def show():
         receipt_number = st.text_input("Receipt Number", placeholder="Enter Receipt Number")
         booking_amt = st.number_input("Booking Amount", placeholder="Enter Booking Amount", step=1000.00)
         mode_of_payment = st.text_input("Mode Of Payment", placeholder="Enter Payment Method")
+        verified = st.checkbox("Verified")
     
     with col2:
         booking_date = st.date_input("Booking Date",format="DD/MM/YYYY",max_value=datetime.now())
@@ -27,18 +27,21 @@ def show():
         instrument_number = st.text_input("Instrument Number", placeholder="Enter Intrument Number")
         bank_name = st.text_input("Bank Name", placeholder="Enter Bank Name")
     
-    colprev,colnext = st.columns([3,1])
-    with colnext:
+    st.markdown("---")
+    
+    col_x,col_y,colSubmit = st.columns(3)
+    with colSubmit:
         if st.button("Save",use_container_width=True):
-            st.session_state['booking_details'] = {
-                'booking_file_number': booking_file_number,
-                'booking_date':booking_date,
-                'booking_amt':booking_amt, 
-                'receipt_number' :receipt_number,
-                'mode_of_payment' : mode_of_payment,
-                'instrument_date' : instrument_date,
-                'instrument_number' : instrument_number,
-                'bank_name':bank_name
+            st.session_state["booking_details"] = {
+                "booking_file_number": booking_file_number,
+                "booking_date":booking_date,
+                "booking_amt":booking_amt, 
+                "receipt_number" :receipt_number,
+                "mode_of_payment" : mode_of_payment,
+                "instrument_date" : instrument_date,
+                "instrument_number" : instrument_number,
+                "bank_name":bank_name,
+                "verified" : verified
             }
             st.success("Entries Recorded...")
 

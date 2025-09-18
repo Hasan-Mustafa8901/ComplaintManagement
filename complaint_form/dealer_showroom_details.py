@@ -42,11 +42,11 @@ def show():
     st.markdown("---")
     
     # Success Button
-    col_prev, col_next = st.columns([3,1])
+    col_prev,col_useless, col_next = st.columns(3)
     with col_prev:
-        if st.button("⚡ Auto-fill with Fake Data"):
+        if st.button("⚡ Auto-fill with Fake Data",use_container_width=True):
             autofill_form(num_entries=1)
-
+    col_useless = None
     with col_next:
         if st.button("Save", use_container_width=True):
             errors = dealer_showroom(complainant_dealership,complainant_showroom,complainee_dealership)

@@ -23,6 +23,7 @@ def show():
         pin = st.text_input("PIN Code",placeholder="Enter PIN code")
         city = st.text_input("City",placeholder="Enter City")
 
+    st.markdown("---")
     *colempty,colbutton = st.columns(3)
     with colbutton:
         if st.button("Save",use_container_width=True):
@@ -59,3 +60,4 @@ def show():
                     "city":city
                     }
                 st.success("Entries Recorded...")
+    colempty=None
