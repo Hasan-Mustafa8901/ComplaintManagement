@@ -11,19 +11,18 @@ def show():
     col1,col2 = st.columns(2)
 
     with col1:
-        customer_name = st.text_input("Customer Name", placeholder="Enter Customer Name")
+        customer_name = st.text_input(":red[Customer Name *]", placeholder="Enter Customer Name")
         aadhar = st.text_input("Aadhar", placeholder="Enter Aadhar Number")
         pan = st.text_input("PAN ", placeholder="Enter PAN Number")
-        address = st.text_area("Address",placeholder="Enter Customer Addresss", 
+        address = st.text_area(":red[Address *]",placeholder="Enter Customer Addresss", 
                                height="stretch")
     with col2:
         relative_name = st.text_input("Relative Name", placeholder="Enter Relative Number")
-        contact_number = st.text_input("Contact Number", placeholder="Enter Contact Number")
+        contact_number = st.text_input(":red[Contact Number *]", placeholder="Enter Contact Number")
         dob = st.date_input("Date of Birth", format="DD/MM/YYYY",max_value=datetime.now(), min_value= datetime(1900, 1, 1, 0, 0, 0))
-        pin = st.text_input("PIN Code",placeholder="Enter PIN code")
-        city = st.text_input("City",placeholder="Enter City")
+        pin = st.text_input(":red[PIN Code *]",placeholder="Enter PIN code")
+        city = st.text_input(":red[City *]",placeholder="Enter City")
 
-    st.markdown("---")
     *colempty,colbutton = st.columns(3)
     with colbutton:
         if st.button("Save",use_container_width=True):

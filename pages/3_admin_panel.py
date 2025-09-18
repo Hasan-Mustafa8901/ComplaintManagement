@@ -89,11 +89,12 @@ else:
     for c in rows:
         data.append({
             "Complaint Code": getattr(c, "complaint_code", None),
+            "Complaint Date" : None,
             "Complainant": c.complainant_showroom_rel.name if c.complainant_showroom_rel else "",
             "Complainee": c.complainee_showroom_rel.name if c.complainee_showroom_rel else "",
             "Customer": c.customer.customer_name if c.customer else "",
-            "Booking": c.booking.booking_file_number if c.booking else "",
             "Status": c.status.value if c.status else "Escalated",
+            "Complainee Remarks" : None
         })
 
     df = pd.DataFrame(data)
@@ -111,13 +112,13 @@ else:
 # --------------------------------------
 st.subheader("Actions")
 
-colA, colB, colC, colD = st.columns(4)
+colA, colB, colC = st.columns([1,2,1])
 
 with colA:
     with st.container():
     # Dynamic status change
         new_status = st.selectbox("New Status", [s.value.title() for s in models.Status])
-        st.markdown("<div style='height:5px'></div>", unsafe_allow_html=True)  # small spacer
+        # st.markdown("<div style='height:5px'></div>", unsafe_allow_html=True)  # small spacer
         if st.button("Change Status",use_container_width=True):
             for code in selected_codes:
                 comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
@@ -127,6 +128,14 @@ with colA:
             st.success(f"Updated {len(selected_codes)} complaints to {new_status}")
 
 with colB:
+    st.text_area(":blue[**Admin Remarks**]", placeholder="Enter Your remarks here",height="stretch")
+    if st.button("Submit Your Remarks"):
+        st.info("Work In Progress",icon="🚧")
+        time.sleep(1)
+        st.rerun()
+
+with colC:
+    # st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
     st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
     if st.button("Set Resolved",use_container_width=True):
         for code in selected_codes:
@@ -134,21 +143,16 @@ with colB:
             if comp:
                 comp.status = models.Status.RESOLVED
         session.commit()
-        st.success(f"Marked {len(selected_codes)} complagitints as Resolved")
+        st.success(f"Marked {len(selected_codes)} complaint{"s" if len(selected_codes)>1 else ""} as Resolved")
         time.sleep(1)
         st.rerun()
 
-with colC:
-    st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
-    if st.button("Export selected to OneDrive",use_container_width=True):
-        st.warning("🚧 Export integration not yet implemented.")
+    # st.markdown("<div style='height:5px'></div>", unsafe_allow_html=True)  # small spacer
+    if st.button("Export to OneDrive",use_container_width=True):
+        st.info("Work in Progress", icon="🚧")
+        time.sleep(1)
+        st.rerun()
 
-with colD:
-    st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
-    if st.button("Retry failed exports",use_container_width=True):
-        st.warning("🚧 Retry feature coming soon.")
-
-# --------------------------------------
 # 📑 PAGINATION
 # --------------------------------------
 total_pages = (total + per_page - 1) // per_page

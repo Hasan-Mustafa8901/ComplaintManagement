@@ -77,6 +77,7 @@ else:
             st.write(f"**Role** : {user.role.value}")
     render_dashboard_for(user)
 
+
     # ----- Panels -----------
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
@@ -91,4 +92,16 @@ else:
                 st.switch_page("pages/3_admin_panel.py")
         else:
             st.info("Admin Panel (Restricted)",icon="🔒")
+            st.markdown("""
+            <style>
+            div[data-testid="stAlertContainer"]:last-of-type {
+                min-height: 40px !important;
+                height: 40px !important;
+                display: flex;
+                align-items: center;
+                text-align: center;
+                padding: 5px !important;
+            }
+            </style>
+            """, unsafe_allow_html=True)
     st.markdown("---")

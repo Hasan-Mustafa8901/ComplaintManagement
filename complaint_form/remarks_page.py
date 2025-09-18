@@ -1,3 +1,4 @@
+# complaint_form/remarks_page.py
 import streamlit as st
 from datetime import datetime
 def show():
@@ -17,13 +18,13 @@ def show():
 
     st.markdown("---")
 
-    *colPrev,colNext = st.columns(3,vertical_alignment='bottom')
+    *colPrev,colNext = st.columns(3,vertical_alignment="bottom")
     with colNext:
         if st.button("Save",use_container_width=True):
-            st.session_state['remarks_page'] = {
-                'remarks_by_complainant':remarks_by_complainant,
-                'aa_name':aa_name,
-                'remarks_by_aa':remarks_by_aa,
+            st.session_state["remarks_page"] = {
+                "remarks_by_complainant":remarks_by_complainant,
+                "aa_name":aa_name,
+                "remarks_by_aa":remarks_by_aa,
                 "complaint_raised_date":complaint_raised_date              
             }
             st.success("Entries Recorded...")

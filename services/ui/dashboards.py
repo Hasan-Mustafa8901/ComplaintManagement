@@ -2,13 +2,19 @@ import streamlit as st
 from services.db import crud
 from services.db.models import Role,Employee
 import pandas as pd
+import time
 
 def render_user_dashboard(user: Employee):
     '''This method renders landing page for USER.'''
     showroom_name = str(user.showroom.name)
     showroom_metrics = crud.complaint_metrics_for_showroom(showroom_name)
+
     against = crud.get_complaints_against(showroom_name)
+    df_against=pd.DataFrame(against)
+
     filed = crud.get_complaints_filed(showroom_name)
+    df_filed = pd.DataFrame(filed)
+
     # ------ Metrics for users -------
     col1,col2,col3,col4,col5 = st.columns(5)
     col1.metric("Total Complaints",showroom_metrics["filed_this_month"],help="Total Complaints Filed This Month")
@@ -21,13 +27,27 @@ def render_user_dashboard(user: Employee):
     with comp_against_me:
         # Add a if condition for no Complaints
         st.subheader(f"Complaint against {showroom_name}")
-        df_against=pd.DataFrame(against)
         st.dataframe(df_against,hide_index=True)
     with comp_filed:
         # Add a if condition for no Complaints
         st.subheader(f"Complaint Raised by {showroom_name}")
-        df_filed = pd.DataFrame(filed)
         st.dataframe(df_filed,hide_index=True)
+    colIn,colBut = st.columns([2,1])
+    with colIn:
+        st.text_area("**Remarks**",placeholder="Enter your remarks on the complaint",height="stretch")
+
+
+    with colBut:
+        if "Complaint ID" in df_against.columns and not df_against.empty:
+            complaint_codes = df_against["Complaint ID"]
+            selected_code = st.selectbox("Select Complaint ID", complaint_codes)
+            if st.button("Submit Your Remarks", use_container_width=True):
+                st.warning("Coming Soon...", icon="🚧")
+                time.sleep(1)
+                st.rerun()
+        else:
+            st.markdown("<div style='height:28px;'></div>",unsafe_allow_html=True)
+            st.info("No complaints found against you.", icon="ℹ️")
 
 
 def render_admin_dashboard(): 

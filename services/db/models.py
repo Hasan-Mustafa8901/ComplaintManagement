@@ -119,6 +119,8 @@ class Customer(Base):
     contact_number = Column(String)
     date_of_birth = Column(Date)
     address = Column(Text)
+    pin_code = Column(String)
+    city = Column(String)
 
     # Relationships
     complaints = relationship("Complaint", back_populates="customer")
@@ -136,7 +138,7 @@ class Vehicle(Base):
     __allow_unmapped__ = True
 
     vehicle_id = Column(Integer, primary_key=True, autoincrement=True)
-    model_name = Column(String)
+    model_name = Column(String,nullable=False)
     variant = Column(String)
     color = Column(String)
     offered_price = Column(Float)
@@ -157,7 +159,7 @@ class Quotation(Base):
 
     quotation_id = Column(Integer, primary_key=True, autoincrement=True)
     quotation_date = Column(Date)
-    quotation_number = Column(String, unique=True)
+    quotation_number = Column(String)
     road_tax = Column(Float)
     ex_showroom_price = Column(Float)
     tcs = Column(Float)
@@ -181,12 +183,13 @@ class Booking(Base):
     __allow_unmapped__ = True
 
     booking_id = Column(Integer, primary_key=True, autoincrement=True)
-    booking_file_number = Column(String, unique=True)
+    booking_file_number = Column(String)
     booking_date = Column(Date)
     receipt_number = Column(String)
     instrument_number = Column(String)
     mode_of_payment = Column(String)
     bank_name = Column(String)
+    verified = Column(Boolean, default=False)
 
     # Foreign Keys
     customer_id = Column(Integer, ForeignKey("customers.customer_id"))
@@ -237,7 +240,16 @@ class Complaint(Base):
 
     # Status/Escalation date
     status = Column(Enum(Status),default=Status.ESCALATED,nullable=True)
-    escalated_at = Column(Date,default=date.today(),nullable=False)
+    # Employee who raised the complaint
+    raised_by = Column(Integer,ForeignKey("employees.employee_id"),nullable=False)
+    # Date of Raising system generated
+    raised_at = Column(Date,default=date.today(),nullable=False)
+    # Date of Raising manually entered
+    date_of_complaint = Column(Date,nullable=False)
+
+    # Remarks by Complainee and Admin
+    remark_complainee_aa = Column(Text)
+    remark_admin = Column(Text)
 
     # Foreign Keys to related tables
     customer_id = Column(Integer, ForeignKey("customers.customer_id"))
@@ -246,7 +258,6 @@ class Complaint(Base):
     remark_id = Column(Integer, ForeignKey("remarks.remark_id"))
     booking_id = Column(Integer, ForeignKey("bookings.booking_id"))
 
-    filed_by = Column(Integer,ForeignKey("employees.employee_id"),nullable=False)
 
     # Relationships: Dealership
     complainant_dealership_rel = relationship(

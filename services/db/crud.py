@@ -117,7 +117,7 @@ def generate_complaint_code(session: Session, complaint: Complaint):
 #         #     q = q.filter(models.Complaint.created_at <= filters["to_date"])
 
 #     total = q.count()
-#     rows = q.order_by(models.Complaint.escalated_at).offset(offset).limit(limit).all()
+#     rows = q.order_by(models.Complaint.raised_at).offset(offset).limit(limit).all()
 #     return rows, total
 # services/db/crud.py
 def query_complaints(session, filters=None, offset=0, limit=50):
@@ -155,12 +155,12 @@ def query_complaints(session, filters=None, offset=0, limit=50):
             )
 
         if filters.get("from_date"):
-            q = q.filter(models.Complaint.escalated_at >= filters["from_date"])
+            q = q.filter(models.Complaint.raised_at >= filters["from_date"])
         if filters.get("to_date"):
-            q = q.filter(models.Complaint.escalated_at <= filters["to_date"])
+            q = q.filter(models.Complaint.raised_at <= filters["to_date"])
 
     total = q.count()
-    rows = q.order_by(models.Complaint.escalated_at).offset(offset).limit(limit).all()
+    rows = q.order_by(models.Complaint.raised_at).offset(offset).limit(limit).all()
     return rows, total
 
 
@@ -189,35 +189,35 @@ def get_all_employees(session: Session):
 #     # --- Complaints filed by this showroom ---
 #     filed_this_month = session.query(func.count(Complaint.complaint_id)).filter(
 #         Complaint.complainant_showroom_id == sid,
-#         func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-#         func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}"
+#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
+#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}"
 #     ).scalar()
 
 #     filed_active = session.query(func.count(Complaint.complaint_id)).filter(
 #         Complaint.complainant_showroom_id == sid,
-#         func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-#         func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
+#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
 #         Complaint.status != models.Status.RESOLVED
 #     ).scalar()
 
 #     # --- Complaints against this showroom ---
 #     against_this_month = session.query(func.count(Complaint.complaint_id)).filter(
 #         Complaint.complainee_showroom_id == sid,
-#         func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-#         func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}"
+#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
+#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}"
 #     ).scalar()
 
 #     against_active = session.query(func.count(Complaint.complaint_id)).filter(
 #         Complaint.complainee_showroom_id == sid,
-#         func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-#         func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
+#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
 #         Complaint.status != models.Status.RESOLVED
 #     ).scalar()
 
 #     resolved_this_month = session.query(func.count(Complaint.complaint_id)).filter(
 #         Complaint.complainee_showroom_id == sid,
-#         func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-#         func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
+#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
 #         Complaint.status == models.Status.RESOLVED
 #     ).scalar()
 
@@ -266,23 +266,23 @@ def complaint_metrics_for_showroom(showroom_name: str):
         # filed this month (explicit complainant == sid)
         filed_this_month_q = session.query(func.count(Complaint.complaint_id)).filter(
             Complaint.complainant_showroom_id == sid,
-            Complaint.escalated_at >= start_of_month,
-            Complaint.escalated_at < start_of_next_month
+            Complaint.raised_at >= start_of_month,
+            Complaint.raised_at < start_of_next_month
         )
         filed_this_month = _safe_count(filed_this_month_q)
 
         filed_active_q = session.query(func.count(Complaint.complaint_id)).filter(
             Complaint.complainant_showroom_id == sid,
-            Complaint.escalated_at >= start_of_month,
-            Complaint.escalated_at < start_of_next_month,
+            Complaint.raised_at >= start_of_month,
+            Complaint.raised_at < start_of_next_month,
             Complaint.status != models.Status.RESOLVED
         )
         filed_active = _safe_count(filed_active_q)
 
         # against this month: explicit matches OR broadcast rows (complainee IS NULL and complainant != sid)
         against_base_filter = and_(
-            Complaint.escalated_at >= start_of_month,
-            Complaint.escalated_at < start_of_next_month
+            Complaint.raised_at >= start_of_month,
+            Complaint.raised_at < start_of_next_month
         )
 
         against_this_month_q = session.query(func.count(Complaint.complaint_id)).filter(
@@ -334,35 +334,35 @@ def get_complaints_per_status():
     
     try:
         total = session.query(func.count(Complaint.complaint_id)).filter(
-            func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-            func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}").scalar()
+            func.strftime("%Y", Complaint.raised_at) == str(current_year),
+            func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}").scalar()
 
         escalated = session.query(func.count(Complaint.complaint_id)).filter(
-            func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-            func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+            func.strftime("%Y", Complaint.raised_at) == str(current_year),
+            func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
             Complaint.status==models.Status.ESCALATED).scalar()
 
         unresolved = session.query(func.count(Complaint.complaint_id)).filter(
-            func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-            func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+            func.strftime("%Y", Complaint.raised_at) == str(current_year),
+            func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
             Complaint.status==models.Status.UNRESOLVED
         ).scalar()
 
         resolved = session.query(func.count(Complaint.complaint_id)).filter(
-            func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-            func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+            func.strftime("%Y", Complaint.raised_at) == str(current_year),
+            func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
             Complaint.status==models.Status.RESOLVED
         ).scalar()
 
         pending_complainee = session.query(func.count(Complaint.complaint_id)).filter(
-            func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-            func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+            func.strftime("%Y", Complaint.raised_at) == str(current_year),
+            func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
             Complaint.status==models.Status.PENDING_WITH_COMPLAINEE
         ).scalar()
 
         pending_team = session.query(func.count(Complaint.complaint_id)).filter(
-            func.strftime("%Y", Complaint.escalated_at) == str(current_year),
-            func.strftime("%m", Complaint.escalated_at) == f"{current_month:02d}",
+            func.strftime("%Y", Complaint.raised_at) == str(current_year),
+            func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
             Complaint.status==models.Status.PENDING_WITH_COMPLAINEE_STATION_TEAM
         ).scalar()
 
@@ -389,10 +389,10 @@ def get_complaints_per_status():
 #                 Employee.name.label("Employee"),
 #                 func.count(Complaint.complaint_id).label("Number of Complaints Raised")
 #             )
-#             .join(Employee,Complaint.filed_by==Employee.employee_id)
+#             .join(Employee,Complaint.raised_by==Employee.employee_id)
 #             .filter(
-#                 func.date_part("year",Complaint.escalated_at) == current_year,
-#                 func.date_part("month",Complaint.escalated_at) == current_month,
+#                 func.date_part("year",Complaint.raised_at) == current_year,
+#                 func.date_part("month",Complaint.raised_at) == current_month,
 #             )
 #             .group_by(Employee.employee_id,Employee.name)
 #             .all()
@@ -412,10 +412,10 @@ def get_complainant_by_id():
                 models.Employee.name.label("Employee Name"),
                 func.count(models.Complaint.complaint_id).label("Complaint Count")
             )
-            .join(models.Employee, models.Complaint.filed_by == models.Employee.employee_id)  # FK: Complaint.filed_by → User.user_id
+            .join(models.Employee, models.Complaint.raised_by == models.Employee.employee_id)  # FK: Complaint.raised_by → User.user_id
             .filter(
-                func.extract("year", models.Complaint.escalated_at) == current_year,
-                func.extract("month", models.Complaint.escalated_at) == current_month,
+                func.extract("year", models.Complaint.raised_at) == current_year,
+                func.extract("month", models.Complaint.raised_at) == current_month,
             )
             .group_by(models.Employee.employee_id, models.Employee.name)  # <-- group by both
             .all()

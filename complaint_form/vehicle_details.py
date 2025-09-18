@@ -8,7 +8,7 @@ def show():
     col1,col2 = st.columns(2)
 
     with col1:
-        model_name = st.text_input("Model Name", placeholder="Enter Model Name")
+        model_name = st.text_input(":red[Model Name *]", placeholder="Enter Model Name")
         variant = st.text_input("Variant", placeholder="Enter Variant")
 
     with col2:
@@ -29,4 +29,4 @@ def show():
                     "color":color,
                     "offered_price":offered_price
                 }
-            st.success("Entries Recorded...")
+                st.success("Entries Recorded...")
