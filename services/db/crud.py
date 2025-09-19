@@ -34,22 +34,6 @@ def get_showroom_id_by_name(session:Session, name:str, dealership_id: int):
     showroom= q.first()
     return showroom.showroom_id if showroom else None
 
-def generate_complaint_code(session: Session, complaint):
-    showroom = session.query(Showroom).get(complaint.complainant_showroom_id)
-    if showroom is None:
-        raise ValueError("Invalid complainant showroom_id")
-    showroom.last_serial_no += 1
-    serial = showroom.last_serial_no
-
-    month = datetime.now().strftime("%m")   # e.g., 09
-    complainant = showroom.name
-    # ADD WHEN DEALERSHIP IS GIVEN BUT SHOWROOM IS UNKNOWN - BR-X
-    complainee = complaint.complainee_showroom_rel.name if complaint.complainee_showroom_rel else "X"
-
-    complaint_code = f"{month}/{complainant}/{complainee}/{serial}"
-
-    return complaint_code, serial
-
 def generate_complaint_code(session: Session, complaint: Complaint):
     """Generate complaint code in format: MM/Complainant/Complainee/S.No."""
     month = int(datetime.now().strftime("%m"))
@@ -89,37 +73,6 @@ def generate_complaint_code(session: Session, complaint: Complaint):
 
     return code, serial_no
 
-
-
-# def query_complaints(session, filters=None, offset=0, limit=50):
-#     q = session.query(models.Complaint).options(
-#         joinedload(models.Complaint.customer),
-#         joinedload(models.Complaint.booking),
-#         joinedload(models.Complaint.vehicle),
-#         joinedload(models.Complaint.complainant_showroom_rel),
-#         joinedload(models.Complaint.complainant_dealership_rel),
-#         joinedload(models.Complaint.complainee_showroom_rel),
-#         joinedload(models.Complaint.complainee_dealership_rel),
-#     )
-
-#     if filters:
-#         if filters.get("dealer"):
-#             q = q.filter(models.Complaint.complainant_dealership_id == filters["dealer"])
-#         if filters.get("showroom"):
-#             q = q.filter(models.Complaint.complainant_showroom_id == filters["showroom"])
-#         # if filters.get("status"):
-#         #     q = q.filter(models.Complaint.status == filters["status"])
-#         if filters.get("q"):  # simple text search over customer name
-#             q = q.join(models.Customer).filter(models.Customer.customer_name.ilike(f"%{filters['q']}%"))
-#         # if filters.get("from_date"):
-#         #     q = q.filter(models.Complaint.created_at >= filters["from_date"])
-#         # if filters.get("to_date"):
-#         #     q = q.filter(models.Complaint.created_at <= filters["to_date"])
-
-#     total = q.count()
-#     rows = q.order_by(models.Complaint.raised_at).offset(offset).limit(limit).all()
-#     return rows, total
-# services/db/crud.py
 def query_complaints(session, filters=None, offset=0, limit=50):
     q = session.query(models.Complaint).options(
         joinedload(models.Complaint.customer),
@@ -167,67 +120,6 @@ def query_complaints(session, filters=None, offset=0, limit=50):
 def get_all_employees(session: Session):
     return session.query(Employee).all()
 
-# def complaint_metrics_for_showroom(showroom_name: str):
-#     """Return complaint KPIs for this month for a given showroom (by showroom name)."""
-#     session: Session = SessionLocal()
-
-#     # Get the showroom
-#     showroom = session.query(Showroom).filter(Showroom.name == showroom_name).first()
-#     if not showroom:
-#         return {
-#             "filed_this_month": 0,
-#             "against_this_month": 0,
-#             "filed_active": 0,
-#             "against_active": 0,
-#             "resolved_this_month":0
-#         }
-
-#     sid = showroom.showroom_id
-#     today = date.today()
-#     current_year, current_month = today.year, today.month
-
-#     # --- Complaints filed by this showroom ---
-#     filed_this_month = session.query(func.count(Complaint.complaint_id)).filter(
-#         Complaint.complainant_showroom_id == sid,
-#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
-#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}"
-#     ).scalar()
-
-#     filed_active = session.query(func.count(Complaint.complaint_id)).filter(
-#         Complaint.complainant_showroom_id == sid,
-#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
-#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
-#         Complaint.status != models.Status.RESOLVED
-#     ).scalar()
-
-#     # --- Complaints against this showroom ---
-#     against_this_month = session.query(func.count(Complaint.complaint_id)).filter(
-#         Complaint.complainee_showroom_id == sid,
-#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
-#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}"
-#     ).scalar()
-
-#     against_active = session.query(func.count(Complaint.complaint_id)).filter(
-#         Complaint.complainee_showroom_id == sid,
-#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
-#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
-#         Complaint.status != models.Status.RESOLVED
-#     ).scalar()
-
-#     resolved_this_month = session.query(func.count(Complaint.complaint_id)).filter(
-#         Complaint.complainee_showroom_id == sid,
-#         func.strftime("%Y", Complaint.raised_at) == str(current_year),
-#         func.strftime("%m", Complaint.raised_at) == f"{current_month:02d}",
-#         Complaint.status == models.Status.RESOLVED
-#     ).scalar()
-
-#     return {
-#         "filed_this_month": filed_this_month,
-#         "against_this_month": against_this_month,
-#         "filed_active": filed_active,
-#         "against_active": against_active,
-#         "resolved_this_month":resolved_this_month
-#     }
 def complaint_metrics_for_showroom(showroom_name: str):
     """
     Returns dictionary:
@@ -377,29 +269,6 @@ def get_complaints_per_status():
     finally:
         session.close()
 
-# def get_complainant_by_id():
-#     '''Returns the number of complaints filed by users.'''
-#     session: Session = SessionLocal()
-#     today = date.today()
-#     current_year, current_month = today.year,today.month
-
-#     try:
-#         q = (
-#             session.query(
-#                 Employee.name.label("Employee"),
-#                 func.count(Complaint.complaint_id).label("Number of Complaints Raised")
-#             )
-#             .join(Employee,Complaint.raised_by==Employee.employee_id)
-#             .filter(
-#                 func.date_part("year",Complaint.raised_at) == current_year,
-#                 func.date_part("month",Complaint.raised_at) == current_month,
-#             )
-#             .group_by(Employee.employee_id,Employee.name)
-#             .all()
-#     )
-#         return q
-#     finally:
-#         session.close()
 def get_complainant_by_id():
     """Returns the number of complaints filed by each user (unique by user_id) for the current month."""
     session: Session = SessionLocal()
@@ -424,67 +293,9 @@ def get_complainant_by_id():
     finally:
         session.close()
 
-
 # ---------------------------
 # Complaints Against Showroom
 # ---------------------------
-# def get_complaints_against(showroom_name: str):
-#     """Complaints where this showroom is the complainee and the complaints are not resolved."""
-#     ComplainantShowroom = aliased(models.Showroom)
-#     ComplaineeShowroom = aliased(models.Showroom)
-
-#     session: Session= SessionLocal()
-
-#     q = (
-#         session.query(
-#         models.Complaint.complaint_code.label("Complaint ID"),
-#         ComplainantShowroom.name.label("Complainant"),
-#         models.Customer.customer_name.label("Customer Name"),
-#         models.Booking.booking_file_number.label("Booking File Number")
-#         )
-#     .select_from(models.Complaint)
-#     .outerjoin(ComplainantShowroom,models.Complaint.complainant_showroom_id == ComplainantShowroom.showroom_id) \
-#     .join(models.Customer,models.Complaint.customer_id == models.Customer.customer_id) \
-#     .outerjoin(ComplaineeShowroom, models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
-#     .outerjoin(models.Booking, models.Complaint.booking_id==models.Booking.booking_id) \
-#     .filter(models.Complaint.complainee_showroom_id.isnot(None),
-#             ComplaineeShowroom.name==showroom_name,
-#             Complaint.status != models.Status.RESOLVED) # Returns only those complaints that are not resolved.
-#     )
-
-#     return q.all()
-# def get_complaints_against(showroom_name: str):
-#     """
-#     Complaints where this showroom is the complainee and status != RESOLVED.
-#     Uses aliased showrooms to avoid ambiguous JOINs.
-#     """
-#     Complainant = aliased(models.Showroom)
-#     Complainee = aliased(models.Showroom)
-#     session: Session = SessionLocal()
-#     try:
-#         q = (
-#             session.query(
-#                 models.Complaint.complaint_code.label("Complaint ID"),
-#                 Complainant.name.label("Complainant"),
-#                 models.Customer.customer_name.label("Customer Name"),
-#                 models.Booking.booking_file_number.label("Booking File Number"),
-#                 cast(models.Complaint.status, String).label("Status"),
-#             )
-#             .select_from(models.Complaint)
-#             # complainant may be NULL — outerjoin so we don't lose rows if complainant missing
-#             .outerjoin(Complainant, models.Complaint.complainant_showroom_id == Complainant.showroom_id)
-#             # complainee must match the showroom — we can use join (or outerjoin + filter on Complainee.name)
-#             .join(Complainee, models.Complaint.complainee_showroom_id == Complainee.showroom_id)
-#             .join(models.Customer, models.Complaint.customer_id == models.Customer.customer_id)
-#             .outerjoin(models.Booking, models.Complaint.booking_id == models.Booking.booking_id)
-#             .filter(
-#                 Complainee.name == showroom_name,
-#                 models.Complaint.status != models.Status.RESOLVED,
-#             )
-#         )
-#         return q.all()
-#     finally:
-#         session.close()
 
 def get_complaints_against(showroom_name: str):
     """
@@ -509,7 +320,10 @@ def get_complaints_against(showroom_name: str):
                 models.Complaint.complaint_code.label("Complaint ID"),
                 Complainant.name.label("Complainant"),
                 models.Customer.customer_name.label("Customer Name"),
-                models.Booking.booking_file_number.label("Booking File Number"),
+                models.Customer.contact_number.label("Customer Number"),
+                models.Customer.address.label("Address"),
+                models.Customer.city.label("City"),
+                models.Customer.pin_code.label("Pin"),
                 cast(models.Complaint.status, String).label("Status"),
             )
             .select_from(models.Complaint)
@@ -561,3 +375,43 @@ def get_complaints_filed(showroom_name: str):
         return q.all()
     finally:
         session.close()
+
+def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
+    if not remark or not code:
+        print("[submit_remarks] Empty remark or code")
+        return False
+
+    session = SessionLocal()
+    try:
+        complaint = session.query(Complaint).filter(
+            Complaint.complaint_code == code
+        ).first()
+
+        if not complaint:
+            print(f"[submit_remarks] Complaint not found for code={code}")
+            return False
+
+        print(f"[submit_remarks] Found Complaint ID={complaint.complaint_id}")
+
+        if submitted_by == "admin":
+            print(f"[submit_remarks] Setting admin remark = {remark}")
+            complaint.remark_admin = remark
+        elif submitted_by == "complainee":
+            print(f"[submit_remarks] Setting complainee remark = {remark}")
+            complaint.remark_complainee_aa = remark
+        else:
+            print(f"[submit_remarks] Invalid submitted_by: {submitted_by}")
+            return False
+
+        session.commit()
+        print("[submit_remarks] Commit successful")
+        return True
+
+    except Exception as e:
+        session.rollback()
+        print(f"[submit_remarks] Error: {e}")
+        return False
+
+    finally:
+        session.close()
+

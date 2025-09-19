@@ -32,19 +32,22 @@ def render_user_dashboard(user: Employee):
         # Add a if condition for no Complaints
         st.subheader(f"Complaint Raised by {showroom_name}")
         st.dataframe(df_filed,hide_index=True)
+    # ------ Complainee Remarks --------
     colIn,colBut = st.columns([2,1])
     with colIn:
-        st.text_area("**Remarks**",placeholder="Enter your remarks on the complaint",height="stretch")
-
+        complainee_remark=st.text_area("**Remarks**",placeholder="Enter your remarks on the complaint",height="stretch")
 
     with colBut:
         if "Complaint ID" in df_against.columns and not df_against.empty:
             complaint_codes = df_against["Complaint ID"]
             selected_code = st.selectbox("Select Complaint ID", complaint_codes)
             if st.button("Submit Your Remarks", use_container_width=True):
-                st.warning("Coming Soon...", icon="🚧")
-                time.sleep(1)
-                st.rerun()
+                success = crud.submit_remarks(complainee_remark,selected_code,"complainee")
+                if success:
+                    st.success("Remark Recorded.")
+                else:
+                    st.error("Failed to record remark.")
+
         else:
             st.markdown("<div style='height:28px;'></div>",unsafe_allow_html=True)
             st.info("No complaints found against you.", icon="ℹ️")

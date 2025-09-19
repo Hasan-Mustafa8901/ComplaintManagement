@@ -89,12 +89,17 @@ else:
     for c in rows:
         data.append({
             "Complaint Code": getattr(c, "complaint_code", None),
-            "Complaint Date" : None,
+            "Complaint Date" : getattr(c, "date_of_complaint", None),
             "Complainant": c.complainant_showroom_rel.name if c.complainant_showroom_rel else "",
             "Complainee": c.complainee_showroom_rel.name if c.complainee_showroom_rel else "",
             "Customer": c.customer.customer_name if c.customer else "",
+            "Customer Number" : c.customer.contact_number if c.customer else "",
+            "Address" : c.customer.address if c.customer else "",
+            "City" : c.customer.city if c.customer else "",
+            "PIN" : c.customer.pin_code if c.customer else "",
             "Status": c.status.value if c.status else "Escalated",
-            "Complainee Remarks" : None
+            "Complainee Remarks" : getattr(c,"remark_complainee_aa",None),
+            "Final Remarks" : getattr(c,"remark_admin",None),
         })
 
     df = pd.DataFrame(data)
@@ -128,11 +133,20 @@ with colA:
             st.success(f"Updated {len(selected_codes)} complaints to {new_status}")
 
 with colB:
-    st.text_area(":blue[**Admin Remarks**]", placeholder="Enter Your remarks here",height="stretch")
+    admin_remarks = st.text_area(":blue[**Admin Remarks**]", placeholder="Enter Your remarks here",height="stretch")
     if st.button("Submit Your Remarks"):
-        st.info("Work In Progress",icon="🚧")
-        time.sleep(1)
-        st.rerun()
+        if len(selected_codes)==0:
+            st.warning("Select a complaint to add remarks to.")
+        elif len(selected_codes)>1:
+            st.warning("Select a single file to add remarks to.")
+        else:
+            success = crud.submit_remarks(admin_remarks,selected_codes[0],"admin")
+            if success:
+                st.success("Remark Recorded.")
+                time.sleep(1)
+                st.rerun()
+            else:
+                st.error("Failed to record remark.")    
 
 with colC:
     # st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
