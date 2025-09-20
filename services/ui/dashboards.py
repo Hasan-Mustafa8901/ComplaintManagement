@@ -64,10 +64,10 @@ def render_admin_dashboard():
     col04.metric("**Unresolved**",metrics["unresolved"],border=True)
     col05.metric("**Pending(Complainee)**", metrics["pending_complainee"],border=True,help="Pending with Complainee") 
     col06.metric("**Pending(Complainee Station Team)**", metrics["pending_team"],help="Pending with Complainee Station Team",border=True) 
-
+    
     col11,col12,col13 = st.columns(3)
 
     with col11:
-        comps_per_user= crud.get_complainant_by_id()
+        comps_per_user= crud.number_of_complaints_per_aa()
         df_comps_per_user=pd.DataFrame(comps_per_user)
         st.dataframe(df_comps_per_user,hide_index=True)

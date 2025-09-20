@@ -38,9 +38,3 @@ pages = {
 
 choice = st.sidebar.radio("Navigate to:", list(pages.keys()))
 pages[choice.title()]()   # Render selected page
-# st.sidebar.write(user)
-
-# if "form_page" not in st.session_state:
-#     st.session_state["form_page"] = "Dealership Details"
-
-# pages[st.session_state['form_page']]()

@@ -6,9 +6,7 @@ import altair as alt
 
 user = require_login()  # any logged-in user can access
 
-
 # --- Header ---
-# inject_header_css()
 render_header(username=str(user.name))
 st.markdown("""
 <style>
@@ -20,7 +18,13 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.header("Dashboard")
-st.sidebar.write(user)
+with st.sidebar:
+    with st.container(border=True,gap=None,vertical_alignment="distribute"):
+        st.write(f"**Name** : {user.name}")
+        st.write(f"**Username** : {user.username}")
+        st.write(f"**Role** : {user.role.value}")
+
+st.info("This page is underdevelopment. Data and graphics on this page are placeholders, not real data.")
     
 # ----- Charts -------------
 col_a, col_b = st.columns(2)
