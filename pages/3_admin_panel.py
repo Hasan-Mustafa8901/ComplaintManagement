@@ -128,7 +128,7 @@ with colA:
             for code in selected_codes:
                 comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
                 if comp:
-                    comp.status = models.Status(new_status)
+                    comp.status = models.Status(new_status) # type:ignore
             session.commit()
             st.success(f"Updated {len(selected_codes)} complaints to {new_status}")
 
@@ -155,7 +155,7 @@ with colC:
         for code in selected_codes:
             comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
             if comp:
-                comp.status = models.Status.RESOLVED
+                comp.status = models.Status.RESOLVED #type:ignore
         session.commit()
         st.success(f"Marked {len(selected_codes)} complaint{"s" if len(selected_codes)>1 else ""} as Resolved")
         time.sleep(1)
@@ -186,7 +186,7 @@ employees_df = pd.DataFrame([{
     "employee_id": e.employee_id,
     "name": e.name,
     "username": e.username,
-    "role": e.role.value if e.role else None,   # ✅ store Enum as string
+    "role": e.role.value if e.role else None,   # ✅ store Enum as string #type:ignore
     "Showroom":e.showroom.name if e.showroom else None
 } for e in employees])
 
@@ -225,8 +225,8 @@ with col1:
             if employee:
                 employee.name = row["name"]
                 employee.username = row["username"]
-                employee.role = models.Role(row["role"])  # ✅ convert back to Enum
-                employee.password_hash = hash_password(row["password"])
+                employee.role = models.Role(row["role"])  # ✅ convert back to Enum # type:ignore
+                employee.password_hash = hash_password(row["password"])             # type:ignore
             else:
                 new_emp = models.Employee(
                     name=row["name"],
