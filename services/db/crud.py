@@ -4,6 +4,7 @@ from sqlalchemy import func,cast,String,and_,or_,extract
 from sqlalchemy.orm import Session,joinedload,aliased
 from datetime import datetime,date
 from . import models
+from typing import cast
 
 def get_all_dealerships():
     session = SessionLocal()
@@ -40,13 +41,13 @@ def generate_complaint_code(session: Session, complaint: Complaint):
 
     # --- Complainant showroom ---
     complainant_showroom = None
-    if complaint.complainant_showroom_id:
+    if complaint.complainant_showroom_id is not None:
         complainant_showroom = session.get(Showroom, complaint.complainant_showroom_id)
     complainant_code = complainant_showroom.name if complainant_showroom else "NA"
 
     # --- Complainee showroom/dealership ---
-    complainee_showroom = session.get(Showroom, complaint.complainee_showroom_id) if complaint.complainee_showroom_id else None
-    complainee_dealership = session.get(Dealership, complaint.complainee_dealership_id) if complaint.complainee_dealership_id else None
+    complainee_showroom = session.get(Showroom, complaint.complainee_showroom_id) if complaint.complainee_showroom_id is not None else None
+    complainee_dealership = session.get(Dealership, complaint.complainee_dealership_id) if complaint.complainee_dealership_id is not None else None
 
     if complainee_showroom:
         complainee_code = complainee_showroom.name
@@ -58,12 +59,13 @@ def generate_complaint_code(session: Session, complaint: Complaint):
 
     # --- Serial number with monthly reset ---
     if complainant_showroom:
-        if complainant_showroom.last_serial_month != month:
+        last_month = cast(int,complainant_showroom.last_serial_month) or 0
+        if last_month != month:
             # Reset counter for new month
-            complainant_showroom.last_serial_no = 1
-            complainant_showroom.last_serial_month = month
+            complainant_showroom.last_serial_no = 1             #type:ignore
+            complainant_showroom.last_serial_month = month      #type:ignore
         else:
-            complainant_showroom.last_serial_no += 1
+            complainant_showroom.last_serial_no += 1            #type:ignore
         serial_no = complainant_showroom.last_serial_no
     else:
         serial_no = 0
@@ -218,6 +220,7 @@ def complaint_metrics_for_showroom(showroom_name: str):
 
 
 
+
 def get_complaints_per_status():
     """Returns the number of complaints, total and at each status."""
     session:Session = SessionLocal()
@@ -269,7 +272,27 @@ def get_complaints_per_status():
     finally:
         session.close()
 
-def get_complainant_by_id():
+# def number_of_complaints_per_showroom():
+#     """Returns number of complaints, with number of each """
+#     session: Session = SessionLocal()
+#     current_year, current_month = date.today().year, date.today().month 
+    
+#     try:
+#         results = (
+#             session.query(
+#                 Dealership.name.label("Dealership"),
+#                 func.count(Complaint.complaint_id).label("Raised Complaint Count"),
+#                 func.count(Complaint.complaint_id).label("Raised Complaint Count"),
+#             )
+#             .join(Dealership,Dealership.)
+#         )
+#     except Exception as e:
+#         print(str(e))
+#     finally:
+#         session.close()
+
+
+def number_of_complaints_per_aa():
     """Returns the number of complaints filed by each user (unique by user_id) for the current month."""
     session: Session = SessionLocal()
     today = date.today()
@@ -324,7 +347,7 @@ def get_complaints_against(showroom_name: str):
                 models.Customer.address.label("Address"),
                 models.Customer.city.label("City"),
                 models.Customer.pin_code.label("Pin"),
-                cast(models.Complaint.status, String).label("Status"),
+                cast(models.Complaint.status, String).label("Status"), #type:ignore
             )
             .select_from(models.Complaint)
             # complainant may be NULL in some edge-cases -> we outerjoin
@@ -363,12 +386,12 @@ def get_complaints_filed(showroom_name: str):
             models.Complaint.complaint_code.label("Complaint ID"),
             ComplaineeShowroom.name.label("Complainee"),
             models.Customer.customer_name.label("Customer Name"),
-            cast(models.Complaint.status,String).label("Status")) \
-        .select_from(models.Complaint) \
+            cast(models.Complaint.status,String).label("Status"))  #type:ignore
+        .select_from(models.Complaint) 
         .outerjoin(ComplaineeShowroom,
-                models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) \
-        .join(models.Customer, models.Complaint.customer_id == models.Customer.customer_id) \
-        .join(ComplainantShowroom, models.Complaint.complainant_showroom_id == ComplainantShowroom.showroom_id) \
+                models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) 
+        .join(models.Customer, models.Complaint.customer_id == models.Customer.customer_id) 
+        .join(ComplainantShowroom, models.Complaint.complainant_showroom_id == ComplainantShowroom.showroom_id) 
         .filter(ComplainantShowroom.name == showroom_name,
                 Complaint.status != models.Status.RESOLVED)
         )
@@ -395,10 +418,10 @@ def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
 
         if submitted_by == "admin":
             print(f"[submit_remarks] Setting admin remark = {remark}")
-            complaint.remark_admin = remark
+            complaint.remark_admin = remark #type:ignore
         elif submitted_by == "complainee":
             print(f"[submit_remarks] Setting complainee remark = {remark}")
-            complaint.remark_complainee_aa = remark
+            complaint.remark_complainee_aa = remark #type:ignore
         else:
             print(f"[submit_remarks] Invalid submitted_by: {submitted_by}")
             return False
