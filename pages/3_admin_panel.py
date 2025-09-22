@@ -100,15 +100,16 @@ else:
             "Status": c.status.value if c.status else "Escalated",
             "Complainee Remarks" : getattr(c,"remark_complainee_aa",None),
             "Final Remarks" : getattr(c,"remark_admin",None),
+            "Flag" : c.flag.value if c.flag else None,
         })
 
     df = pd.DataFrame(data)
 
-    st.dataframe(df, use_container_width=True,hide_index=True)
+    st.dataframe(df, use_container_width=True,hide_index=True,row_height=40)
 
     # Selection: complaint codes instead of IDs
     selected_codes = st.multiselect(
-        "Select complaints to act on",
+        "**Select complaints to act on**",
         options=df["Complaint Code"].dropna().tolist()
     )
 

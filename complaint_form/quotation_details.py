@@ -1,5 +1,6 @@
 import streamlit as st
 from datetime import datetime
+from utils.validators import parse_float
 
 def show():
 
@@ -10,17 +11,20 @@ def show():
         with col1:
             customer_name = st.text_input(label="Customer Name", placeholder="Enter Customer Name")
             quotation_number = st.text_input(label="Quotation Number", placeholder="Enter Quotation Number")
-            x_showroom_price = st.number_input(label="Ex-Showroom Price", placeholder="Enter Ex-Showroom Price", step= 1000.000, )
-            ins = st.number_input(label="Ins", placeholder="Enter Ins", step=1000.000)
-            total_offered_price = st.number_input(label="Total Offered Price", placeholder="Enter Total Offered Price", step= 1000.000)
-            net_offered_price = st.number_input(label="Net Offered Price", placeholder="Enter Net Offered Price", step= 1000.000)
+
+            x_showroom_price = parse_float(st.text_input("Ex-Showroom Price", placeholder="Enter Ex-Showroom Price"))
+            ins = parse_float(st.text_input("Ins", placeholder="Enter Ins"))
+            total_offered_price = parse_float(st.text_input("Total Offered Price", placeholder="Enter Total Offered Price"))
+            net_offered_price = parse_float(st.text_input("Net Offered Price", placeholder="Enter Net Offered Price"))
 
         with col2:
-            quotation_date = st.date_input("Quotation Date", format="DD/MM/YYYY",max_value=datetime.now())
-            road_tax = st.number_input("Regn. & Road Tax", placeholder="Enter Regn & Road Tax", step= 1000.00)
-            tcs = st.number_input("TCS", placeholder="Enter TCS", step= 1000.00)
-            acc = st.number_input("Acc.", placeholder="Enter Acc", step= 1000.00)
-            discount = st.number_input("Discount", placeholder="Enter Discount", step= 1000.00)
+            quotation_date = st.date_input("Quotation Date", format="DD/MM/YYYY", max_value=datetime.now())
+            road_tax = parse_float(st.text_input("Regn. & Road Tax", placeholder="Enter Regn & Road Tax"))
+            tcs = parse_float(st.text_input("TCS", placeholder="Enter TCS"))
+            acc = parse_float(st.text_input("Acc.", placeholder="Enter Acc"))
+            discount = parse_float(st.text_input("Discount", placeholder="Enter Discount"))
+
+
         st.markdown("---")
         col_x,col_y,colSubmit = st.columns(3)
         with colSubmit:

@@ -1,3 +1,4 @@
+secrets.toml
 dev
 complaints.db
 *.db

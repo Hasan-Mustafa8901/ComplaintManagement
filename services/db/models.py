@@ -272,7 +272,7 @@ class Complaint(Base):
     customer_id = Column(Integer, ForeignKey("customers.customer_id"))
     vehicle_id = Column(Integer, ForeignKey("vehicles.vehicle_id"))
     quotation_id = Column(Integer, ForeignKey("quotations.quotation_id"))
-    remark_id = Column(Integer, ForeignKey("remarks.remark_id"))
+    remark_id = Column(VARCHAR, ForeignKey("remarks.remark_id"))
     booking_id = Column(Integer, ForeignKey("bookings.booking_id"))
 
     # Relationships: Dealership

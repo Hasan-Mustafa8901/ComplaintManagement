@@ -23,3 +23,10 @@ def is_valid_contact_number(contact_number):
 def is_valid_pin(code):
     """Basic validation for PIN code(6 digit)."""
     return  bool(re.fullmatch(r"^\d{6}",code))
+
+def parse_float(input_str: str) -> float | None:
+    """Convert input string to float, return None if empty or invalid."""
+    try:
+        return float(input_str)
+    except (ValueError, TypeError):
+        return None
