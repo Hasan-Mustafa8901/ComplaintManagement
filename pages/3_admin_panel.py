@@ -131,6 +131,18 @@ with colA:
                     comp.status = models.Status(new_status) # type:ignore
             session.commit()
             st.success(f"Updated {len(selected_codes)} complaints to {new_status}")
+        
+        st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
+        if st.button("Set Resolved",use_container_width=True):
+            for code in selected_codes:
+                comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
+                if comp:
+                    comp.status = models.Status.RESOLVED #type:ignore
+                    comp.flag = models.Flag.GREEN   #type:ignore
+            session.commit()
+            st.success(f"Marked {len(selected_codes)} complaint{"s" if len(selected_codes)>1 else ""} as Resolved")
+            time.sleep(1)
+            st.rerun()
 
 with colB:
     admin_remarks = st.text_area(":blue[**Admin Remarks**]", placeholder="Enter Your remarks here",height="stretch")
@@ -146,22 +158,27 @@ with colB:
                 time.sleep(1)
                 st.rerun()
             else:
-                st.error("Failed to record remark.")    
+                st.error("Failed to record remark.")
+
+
 
 with colC:
     # st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
-    st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
-    if st.button("Set Resolved",use_container_width=True):
+    flags = [f.value.title() for f in models.Flag]
+    selected_flag = st.selectbox("Flag",options=["Select Flag"]+flags)
+    # st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
+    if st.button("Set Flag",use_container_width=True):
         for code in selected_codes:
-            comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
-            if comp:
-                comp.status = models.Status.RESOLVED #type:ignore
+                comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
+                if comp:
+                    comp.flag = models.Flag(selected_flag)   #type:ignore
         session.commit()
-        st.success(f"Marked {len(selected_codes)} complaint{"s" if len(selected_codes)>1 else ""} as Resolved")
+        st.success(f"Marked {len(selected_codes)} complaint{"s" if len(selected_codes)>1 else ""} set as {selected_flag}")
         time.sleep(1)
         st.rerun()
 
-    # st.markdown("<div style='height:5px'></div>", unsafe_allow_html=True)  # small spacer
+
+    st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
     if st.button("Export to OneDrive",use_container_width=True):
         st.info("Work in Progress", icon="🚧")
         time.sleep(1)
@@ -215,28 +232,46 @@ col1, col2, col3 = st.columns([1,2,1])
 
 with col1:
     st.markdown("<div style='height: 27.5px'></div>",unsafe_allow_html=True)
-    if st.button("💾 Save Changes",use_container_width=True):
+    if st.button("💾 Save Changes", use_container_width=True):
         changes = edited_df.to_dict("records")
 
         for row in changes:
             emp_id = row["employee_id"]
-            # Update existing employee
+            role = models.Role(row["role"])  # convert back to Enum
+            showroom_name = row.get("Showroom")
             employee = session.query(crud.Employee).filter_by(employee_id=emp_id).first()
-            if employee:
-                employee.name = row["name"]
-                employee.username = row["username"]
-                employee.role = models.Role(row["role"])  # ✅ convert back to Enum # type:ignore
-                employee.password_hash = hash_password(row["password"])             # type:ignore
+
+            if not employee:
+                st.warning(f"Employee ID {emp_id} not found. New users cannot be added here.",icon="⚠️")
+                continue
+
+            showroom_obj = None
+            if role == models.Role.ADMIN:
+                # Admins can have no showroom
+                if showroom_name:
+                    showroom_obj = session.query(models.Showroom).filter_by(name=showroom_name).first()
+                    if not showroom_obj:
+                        st.warning(f"Showroom '{showroom_name}' not found in database! (Admin {row['name']})",icon="⚠️")
             else:
-                new_emp = models.Employee(
-                    name=row["name"],
-                    username=row["username"],
-                    role=models.Role(row["role"]),   # ✅ convert back to Enum
-                    password_hash=hash_password(row["password"]) if row["password"] else None
-                )
-                session.add(new_emp)
+                # Non-admins must have a valid showroom
+                if showroom_name:
+                    showroom_obj = session.query(models.Showroom).filter_by(name=showroom_name).first()
+                    if not showroom_obj:
+                        st.error(f"Showroom '{showroom_name}' not found in database for employee {row['name']}. Skipping update.",icon="❌")
+                        continue
+                else:
+                    st.error(f"Employee {row['name']} must be assigned a showroom (role = {role.value}). Skipping update.",icon="❌")
+                    continue
+
+            # ✅ Update existing employee
+            employee.name = row["name"]
+            employee.username = row["username"]
+            employee.role = role # type:ignore
+            employee.showroom = showroom_obj  # Can be None if ADMIN
+
         session.commit()
         st.success("✅ Employee records updated successfully!")
+
 with col2:
     del_emp_id = st.text_input("**Employee ID to be Deleted**")
 

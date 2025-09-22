@@ -17,12 +17,26 @@ class Role(enum.Enum):
     ADMIN = "admin"
 
 class Status(enum.Enum):
-    ESCALATED = 'Escalated'
-    RESOLVED = 'Resolved'
-    UNRESOLVED = 'Unresolved'
+    ESCALATED = "Escalated"
+    RESOLVED = "Resolved"
+    UNRESOLVED = "Unresolved"
     DETAILS_PENDING_FROM_COMPLAINANT = "Details Pending From Complainant"
     PENDING_WITH_COMPLAINEE = "Pending With Complainee"
     PENDING_WITH_COMPLAINEE_STATION_TEAM = "Pending With Complainee Station Team"
+
+class Flag(enum.Enum):
+    GREEN = "Green"
+    YELLOW = "Yellow"
+    ORANGE = "Orange"
+    RED = "Red"
+
+# tracking duration (in months)
+FLAG_DURATIONS = {
+    Flag.GREEN:0,
+    Flag.YELLOW:1,
+    Flag.ORANGE:2,
+    Flag.RED:3,
+}
 
 # ----------------------------------
 #       Dealership & Showroom
@@ -251,13 +265,15 @@ class Complaint(Base):
     remark_complainee_aa = Column(Text)
     remark_admin = Column(Text)
 
+    # Flag
+    flag = Column(Enum(Flag))
+
     # Foreign Keys to related tables
     customer_id = Column(Integer, ForeignKey("customers.customer_id"))
     vehicle_id = Column(Integer, ForeignKey("vehicles.vehicle_id"))
     quotation_id = Column(Integer, ForeignKey("quotations.quotation_id"))
     remark_id = Column(Integer, ForeignKey("remarks.remark_id"))
     booking_id = Column(Integer, ForeignKey("bookings.booking_id"))
-
 
     # Relationships: Dealership
     complainant_dealership_rel = relationship(

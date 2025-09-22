@@ -347,7 +347,7 @@ def get_complaints_against(showroom_name: str):
                 models.Customer.address.label("Address"),
                 models.Customer.city.label("City"),
                 models.Customer.pin_code.label("Pin"),
-                cast(models.Complaint.status, String).label("Status"), #type:ignore
+                models.Complaint.status.label("Status   ")
             )
             .select_from(models.Complaint)
             # complainant may be NULL in some edge-cases -> we outerjoin
@@ -386,7 +386,8 @@ def get_complaints_filed(showroom_name: str):
             models.Complaint.complaint_code.label("Complaint ID"),
             ComplaineeShowroom.name.label("Complainee"),
             models.Customer.customer_name.label("Customer Name"),
-            cast(models.Complaint.status,String).label("Status"))  #type:ignore
+            models.Complaint.status.label("Status")
+            )
         .select_from(models.Complaint) 
         .outerjoin(ComplaineeShowroom,
                 models.Complaint.complainee_showroom_id == ComplaineeShowroom.showroom_id) 
