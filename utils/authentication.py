@@ -65,8 +65,15 @@ def get_current_user():
     if not user_id:
         cookie_user_id = cookie_controller.get("user_id") or None
         if cookie_user_id:
-            user_id = int(cookie_user_id)
-            st.session_state['user_id'] = user_id
+            try:
+                user_id = int(cookie_user_id)
+                user = session.query(Employee).filter_by(employee_id=user_id,is_logged_in=True).first()
+                if user:
+                    st.session_state["user"] = user_id
+                else:
+                    return None
+            except Exception:
+                return None
 
     if not user_id:
         return None
@@ -79,5 +86,8 @@ def get_current_user():
         st.session_state["name"] = user.name
         st.session_state["role"] = user.role.value
         return user
+    else:
+        st.session_state.pop("user_id",None)
+        cookie_controller.remove("user_id")
     
     return None
