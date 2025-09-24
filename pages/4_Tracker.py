@@ -17,4 +17,4 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 # -------------------------------   
-st.image(r"C:\Users\hasan\DataScience\Work\ComplaintManagement\assets\work-in-progress.png")
+st.info("This page is underdevelopment.")

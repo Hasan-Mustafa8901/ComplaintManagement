@@ -24,7 +24,7 @@ with st.sidebar:
         st.write(f"**Username** : {user.username}")
         st.write(f"**Role** : {user.role.value}")
 
-st.info("This page is underdevelopment. Data and graphics on this page are placeholders, not real data.")
+st.info("This page is underdevelopment. Data and graphics on this page are representational, not real data.")
     
 # ----- Charts -------------
 col_a, col_b = st.columns(2)
