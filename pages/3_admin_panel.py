@@ -7,6 +7,9 @@ from services.db import crud, models
 from services.ui.header import render_header
 from utils.page_guard import require_login
 from utils.authentication import hash_password
+# from services.graph.folder_utils import get_my_drive_id
+# from services.graph.file_handler import append_row
+# from services.graph.file_picker import resolve_path_to_item_id
 import time
 
 st.set_page_config(page_title="Admin Panel",page_icon="⚙️",layout="wide")
@@ -75,7 +78,7 @@ if query_text:
     filters["q"] = query_text
 
 offset = (page - 1) * per_page
-rows, total = crud.query_complaints(session, filters=filters, offset=offset, limit=per_page)
+rows, total = crud.query_complaints(filters=filters, offset=offset, limit=per_page)
 
 # --------------------------------------
 # 📊 RESULTS TABLE
@@ -181,9 +184,9 @@ with colC:
 
     st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
     if st.button("Export to OneDrive",use_container_width=True):
-        st.info("Work in Progress", icon="🚧")
-        time.sleep(1)
-        st.rerun()
+        
+
+
 
 # 📑 PAGINATION
 # --------------------------------------

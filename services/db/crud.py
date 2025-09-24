@@ -75,7 +75,31 @@ def generate_complaint_code(session: Session, complaint: Complaint):
 
     return code, serial_no
 
-def query_complaints(session, filters=None, offset=0, limit=50):
+def query_complaints(filters=None, offset=0, limit=50):
+    """Queries and retrieves complaints from the database based on various filters.
+
+    This function supports filtering by dealer, showroom, status, customer name, and date range.
+    It also handles pagination with `offset` and `limit`.
+
+    Args:
+        filters (dict, optional): A dictionary containing filter criteria. Supported keys are:
+            - `dealer` (int): Filters by the ID of either the complainant or complainee dealership.
+            - `showroom` (int): Filters by the ID of either the complainant or complainee showroom.
+            - `status` (str): Filters by the exact status of the complaint.
+            - `q` (str): Performs a case-insensitive text search on `customer_name`.
+            - `from_date` (datetime): Filters complaints raised on or after this date.
+            - `to_date` (datetime): Filters complaints raised on or before this date.
+        offset (int, optional): The number of records to skip for pagination. Defaults to 0.
+        limit (int, optional): The maximum number of records to return. Defaults to 50.
+
+    Returns:
+        tuple: A tuple containing:
+            - `rows` (list): A list of `models.Complaint` objects matching the criteria,
+              ordered by `raised_at`.
+            - `total` (int): The total number of complaints matching the filters,
+              ignoring pagination.
+    """
+    session: Session = SessionLocal()
     q = session.query(models.Complaint).options(
         joinedload(models.Complaint.customer),
         joinedload(models.Complaint.booking),
