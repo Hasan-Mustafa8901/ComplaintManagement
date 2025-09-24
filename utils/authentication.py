@@ -63,7 +63,7 @@ def get_current_user():
     user_id = st.session_state.get("user_id")
 
     if not user_id:
-        cookie_user_id = cookie_controller.get("user_id")
+        cookie_user_id = cookie_controller.get("user_id") or None
         if cookie_user_id:
             user_id = int(cookie_user_id)
             st.session_state['user_id'] = user_id
