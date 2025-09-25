@@ -49,10 +49,12 @@ user: Employee = get_current_user()
 if not user:
     # Show login form
     with st.form("login_form",clear_on_submit=True):
+        print("1.",st.session_state)
         st.subheader("Login")
         username = st.text_input("Username")
         password = st.text_input("Password", type="password")
         submit = st.form_submit_button("Login")
+        print("2.",st.session_state)
     if submit:
         if login_user(username, password):
             st.success("✅ Login successful!")

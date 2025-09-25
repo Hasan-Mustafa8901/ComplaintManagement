@@ -55,6 +55,7 @@ def render_user_dashboard(user: Employee):
 
 def render_admin_dashboard(): 
     '''This method renders landing page for the Admin.'''
+    print("3.",st.session_state)
     metrics = crud.get_complaints_per_status()
     # ----- Top Metrics -------
     col01,col02,col03,col04,col05,col06 = st.columns(6)
