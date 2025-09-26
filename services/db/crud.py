@@ -35,6 +35,17 @@ def get_showroom_id_by_name(session:Session, name:str, dealership_id: int):
     showroom= q.first()
     return showroom.showroom_id if showroom else None
 
+def get_showroom_name_by_id(showroom_id: int):
+    session: Session = SessionLocal()
+    try:
+        q = session.query(Showroom.name).filter_by(showroom_id = showroom_id).scalar()
+        return q
+    except Exception as e:
+        print("from:get_showroom_name_by_id\n{e}")
+        return None
+    finally:
+        session.close()
+
 def generate_complaint_code(session: Session, complaint: Complaint):
     """Generate complaint code in format: MM/Complainant/Complainee/S.No."""
     month = int(datetime.now().strftime("%m"))
@@ -272,25 +283,33 @@ def get_complaints_per_status():
     finally:
         session.close()
 
-# def number_of_complaints_per_showroom():
-#     """Returns number of complaints, with number of each """
-#     session: Session = SessionLocal()
-#     current_year, current_month = date.today().year, date.today().month 
-    
-#     try:
-#         results = (
-#             session.query(
-#                 Dealership.name.label("Dealership"),
-#                 func.count(Complaint.complaint_id).label("Raised Complaint Count"),
-#                 func.count(Complaint.complaint_id).label("Raised Complaint Count"),
-#             )
-#             .join(Dealership,Dealership.)
-#         )
-#     except Exception as e:
-#         print(str(e))
-#     finally:
-#         session.close()
+def fetch_user_credentials():
+    session: Session = SessionLocal()
+    try:
+        users = session.query(Employee.employee_id,
+                            Employee.name,
+                            Employee.password_hash,
+                            Employee.username,
+                            Employee.role,
+                            Employee.showroom_id,
+                            Employee.is_logged_in).all()
 
+        credentials = {"usernames":{}}
+        for user in users:
+            credentials["usernames"][user.username]={
+                "name":user.name,
+                "password":user.password_hash,
+                "role":user.role.value,
+                "showroom_id":user.showroom_id,
+                "employee_id":user.employee_id,
+                "is_logged_in":user.is_logged_in,
+            }
+        print("Credentials fetched.")
+        return credentials
+    except Exception as e:
+        print(f"Error: {e}")
+    finally:
+        session.close()
 
 def number_of_complaints_per_aa():
     """Returns the number of complaints filed by each user (unique by user_id) for the current month."""

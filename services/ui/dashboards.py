@@ -6,7 +6,8 @@ import time
 
 def render_user_dashboard(user: Employee):
     '''This method renders landing page for USER.'''
-    showroom_name = str(user.showroom.name)
+    showroom_name = crud.get_showroom_name_by_id(st.session_state["user_showroom_id"])
+    showroom_name= str(showroom_name)
     showroom_metrics = crud.complaint_metrics_for_showroom(showroom_name)
 
     against = crud.get_complaints_against(showroom_name)
