@@ -420,7 +420,6 @@ def get_complaints_filed(showroom_name: str):
 
 def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
     if not remark or not code:
-        print("[submit_remarks] Empty remark or code")
         return False
 
     session = SessionLocal()
@@ -430,23 +429,16 @@ def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
         ).first()
 
         if not complaint:
-            print(f"[submit_remarks] Complaint not found for code={code}")
             return False
 
-        print(f"[submit_remarks] Found Complaint ID={complaint.complaint_id}")
-
         if submitted_by == "admin":
-            print(f"[submit_remarks] Setting admin remark = {remark}")
             complaint.remark_admin = remark #type:ignore
         elif submitted_by == "complainee":
-            print(f"[submit_remarks] Setting complainee remark = {remark}")
             complaint.remark_complainee_aa = remark #type:ignore
         else:
-            print(f"[submit_remarks] Invalid submitted_by: {submitted_by}")
             return False
 
         session.commit()
-        print("[submit_remarks] Commit successful")
         return True
 
     except Exception as e:

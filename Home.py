@@ -42,7 +42,9 @@ authenticator = stauth.Authenticate(
 # Render Login Form
 # ------------------------------
 try:
-    authenticator.login()
+    col1,col2,col3 = st.columns([1,2,1])
+    with col2:
+        authenticator.login()
 except LoginError as e:
     st.error(e)
 
@@ -120,4 +122,6 @@ elif st.session_state["authentication_status"] is False:
     st.error("❌ Invalid Username/Password")
 
 elif st.session_state["authentication_status"] is None:
-    st.warning("Please enter your credentials")
+    col1,col2,col3 = st.columns([1,2,1])
+    with col2:
+        st.warning("Please enter your credentials")

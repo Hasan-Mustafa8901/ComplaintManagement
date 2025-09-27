@@ -15,6 +15,7 @@ def render_user_dashboard(user: Employee):
 
     filed = crud.get_complaints_filed(showroom_name)
     df_filed = pd.DataFrame(filed)
+    df_filed["Status"] = df_filed["Status"].apply(lambda x: x.value if hasattr(x, "value") else str(x))
 
     # ------ Metrics for users -------
     col1,col2,col3,col4,col5 = st.columns(5)

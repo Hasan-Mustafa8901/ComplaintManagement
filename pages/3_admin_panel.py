@@ -80,6 +80,8 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
     if not rows:
         st.info("No Complaints Found. Try adjusting filters or add new complaints.")
         df = pd.DataFrame()
+        df["Status"] = df["Status"].apply(lambda x: x.value if hasattr(x, "value") else str(x))
+
         selected_codes = []
     else:
         data = []
