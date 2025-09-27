@@ -29,7 +29,7 @@ st.markdown("""
 # ------------------------------
 # Authenticator Setup
 # ------------------------------
-credentials = fetch_user_credentials()
+credentials = fetch_user_credentials() or {}
 
 authenticator = stauth.Authenticate(
     credentials,
@@ -62,7 +62,11 @@ if st.session_state["authentication_status"]:
     st.sidebar.success(f"Welcome {st.session_state['name']}")
 
     # Get current user info from credentials
-    user_info = credentials["usernames"][st.session_state["username"]]
+    if credentials and "usernames" in credentials and st.session_state["username"] in credentials["usernames"]:
+        user_info = credentials["usernames"][st.session_state["username"]]
+    else:
+        st.error("User credentials not found. Please contact the administrator.")
+        st.stop()
 
     # Save into session_state for reuse
     st.session_state["employee_id"] = user_info.get("employee_id")

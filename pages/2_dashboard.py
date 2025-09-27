@@ -1,10 +1,10 @@
 import streamlit as st
 from services.ui.header import render_header
-
 import pandas as pd
 import altair as alt
+from utils.session import init_auth_state   
 
-
+init_auth_state()
 
 # --- Header ---
 render_header(username=st.session_state.get("name",""))

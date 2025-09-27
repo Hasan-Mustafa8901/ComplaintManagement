@@ -304,7 +304,6 @@ def fetch_user_credentials():
                 "employee_id":user.employee_id,
                 "is_logged_in":user.is_logged_in,
             }
-        print("Credentials fetched.")
         return credentials
     except Exception as e:
         print(f"Error: {e}")

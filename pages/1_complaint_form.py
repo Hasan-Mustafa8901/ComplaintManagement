@@ -8,8 +8,9 @@ from complaint_form import vehicle_details
 from complaint_form import remarks_page
 from complaint_form import review_page
 from services.ui.header import render_header
+from utils.session import init_auth_state   
 
-
+init_auth_state()
 # # --- Header ---
 st.set_page_config(page_title="Form",page_icon="📃",layout="wide")
 st.markdown("""

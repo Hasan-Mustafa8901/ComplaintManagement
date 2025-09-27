@@ -1,14 +1,15 @@
 # pages/admin_panel.py
 import streamlit as st
 import pandas as pd
-from datetime import date
+from services.db.models import Role
 from services.db.database import SessionLocal
 from services.db import crud, models
 from services.ui.header import render_header
 from utils.authentication import hash_password
-
 import time
+from utils.session import init_auth_state   
 
+init_auth_state()
 st.set_page_config(page_title="Admin Panel",page_icon="⚙️",layout="wide")
 
 
@@ -24,13 +25,13 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-if st.session_state["authentication_status"] and st.session_state.get("role") == :
-    with st.sidebar:
-            with st.container(border=True,gap=None,vertical_alignment="distribute"):
-                st.write(f"**Name** : {st.session_state.get("name","")}")
-                st.write(f"**Username** : {st.session_state.get("username","")}")
-                st.write(f"**Role** : {st.session_state.get("role","")}")
+with st.sidebar:
+        with st.container(border=True,gap=None,vertical_alignment="distribute"):
+            st.write(f"**Name** : {st.session_state.get("name","")}")
+            st.write(f"**Username** : {st.session_state.get("username","")}")
+            st.write(f"**Role** : {st.session_state.get("role","")}")
 
+if st.session_state["authentication_status"] and st.session_state["role"] == "admin":
     st.title("⚙️ Admin Panel")
 
     session = SessionLocal()
@@ -346,6 +347,12 @@ if st.session_state["authentication_status"] and st.session_state.get("role") ==
                     st.success(f"✅ Employee '{new_name}' created successfully in {new_showroom} as {new_role}.")
                     time.sleep(2)
                     st.rerun()  # refresh table above
-
-
     session.close()
+
+elif st.session_state["authentication_status"] and st.session_state.get("role") != Role.ADMIN:
+    st.info("You don't have access to this page",icon="ℹ️")
+
+elif st.session_state["authentication_status"] is False:
+    st.error("You need to authenticate with correct credentials",icon="❌")
+elif st.session_state["authentication_status"] is None:
+    st.warning("You need to authenticate",icon="🔒")
