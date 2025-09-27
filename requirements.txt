@@ -46,8 +46,8 @@ six==1.17.0
 smmap==5.0.2
 SQLAlchemy==2.0.43
 streamlit==1.48.1
+streamlit-authenticator==0.4.2
 streamlit-card==1.0.2
-streamlit-cookies-controller==0.0.4
 streamlit-option-menu==0.4.0
 tenacity==9.1.2
 toml==0.10.2
