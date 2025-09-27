@@ -17,7 +17,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-if st.session_state["authentication_status"]:
+if st.session_state.get("authentication_status"):
     st.header("Dashboard")
     with st.sidebar:
         with st.container(border=True,gap=None,vertical_alignment="distribute"):
@@ -80,8 +80,8 @@ if st.session_state["authentication_status"]:
         ) 
         st.altair_chart(bar_chart,use_container_width=True)
         
-elif st.session_state["authentication_status"] is False:
+elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")
-elif st.session_state["authentication_status"] is None:
+elif st.session_state.get("authentication_status") is None:
     st.warning("You need to authenticate",icon="🔒")
 

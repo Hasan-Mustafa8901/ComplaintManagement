@@ -25,7 +25,7 @@ st.markdown("""
 
 render_header(username=st.session_state.get("name",""))
 
-if st.session_state["authentication_status"]:
+if st.session_state.get("authentication_status"):
     # Sidebar navigation
     pages = {
         "Dealership Details": dealer_showroom_details.show,
@@ -39,7 +39,9 @@ if st.session_state["authentication_status"]:
 
     choice = st.sidebar.radio("Navigate to:", list(pages.keys()))
     pages[choice.title()]()   # Render selected page
-elif st.session_state["authentication_status"] is False:
+
+elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")
-elif st.session_state["authentication_status"] is None:
+    
+elif st.session_state.get("authentication_status") is None:
     st.warning("You need to authenticate",icon="🔒")

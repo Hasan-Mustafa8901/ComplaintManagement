@@ -24,14 +24,14 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
+if st.session_state.get("authentication_status") and st.session_state.get("role") == "admin":
 
-with st.sidebar:
-        with st.container(border=True,gap=None,vertical_alignment="distribute"):
-            st.write(f"**Name** : {st.session_state.get("name","")}")
-            st.write(f"**Username** : {st.session_state.get("username","")}")
-            st.write(f"**Role** : {st.session_state.get("role","")}")
+    with st.sidebar:
+            with st.container(border=True,gap=None,vertical_alignment="distribute"):
+                st.write(f"**Name** : {st.session_state.get("name","")}")
+                st.write(f"**Username** : {st.session_state.get("username","")}")
+                st.write(f"**Role** : {st.session_state.get("role","")}")
 
-if st.session_state["authentication_status"] and st.session_state["role"] == "admin":
     st.title("⚙️ Admin Panel")
 
     session = SessionLocal()

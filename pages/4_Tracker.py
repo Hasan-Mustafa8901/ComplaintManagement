@@ -20,10 +20,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # -------------------------------   
-if st.session_state["authentication_status"]:
+if st.session_state.get("authentication_status"):
     st.info("This page is underdevelopment.")
 
-elif st.session_state["authentication_status"] is False:
+elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")
-elif st.session_state["authentication_status"] is None:
+elif st.session_state.get("authentication_status") is None:
     st.warning("You need to authenticate",icon="🔒")
