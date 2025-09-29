@@ -75,7 +75,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         filters["q"] = query_text
 
     offset = (page - 1) * per_page
-    rows, total = crud.query_complaints(session, filters=filters, offset=offset, limit=per_page)
+    rows, total = crud.query_complaints(filters=filters, offset=offset, limit=per_page)
 
     # --------------------------------------
     # RESULTS TABLE
@@ -178,12 +178,11 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
             time.sleep(1)
             st.rerun()
 
-
-    st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
-    if st.button("Export to OneDrive",use_container_width=True):
-        st.info("Work in Progress", icon="🚧")
-        time.sleep(1)
-        st.rerun()
+        st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
+        if st.button("Export to OneDrive",use_container_width=True):
+            st.info("Work in Progress", icon="🚧")
+            time.sleep(1)
+            st.rerun()
 
 # 📑 PAGINATION
 # --------------------------------------
