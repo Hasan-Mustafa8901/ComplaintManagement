@@ -12,10 +12,17 @@ def render_user_dashboard(user: Employee):
 
     against = crud.get_complaints_against(showroom_name)
     df_against=pd.DataFrame(against)
+    if "Status" in df_against.columns:
+        df_against["Status"] = df_against["Status"].apply(lambda x: x.value if hasattr(x, "value") else str(x))
+    else:
+        df_against["Status"]=None
 
     filed = crud.get_complaints_filed(showroom_name)
     df_filed = pd.DataFrame(filed)
-    df_filed["Status"] = df_filed["Status"].apply(lambda x: x.value if hasattr(x, "value") else str(x))
+    if "Status" in df_filed.columns:
+        df_filed["Status"] = df_filed["Status"].apply(lambda x: x.value if hasattr(x, "value") else str(x))
+    else:
+        df_filed["Status"]=None
 
     # ------ Metrics for users -------
     col1,col2,col3,col4,col5 = st.columns(5)
@@ -43,9 +50,12 @@ def render_user_dashboard(user: Employee):
         if "Complaint ID" in df_against.columns and not df_against.empty:
             complaint_codes = df_against["Complaint ID"]
             selected_code = st.selectbox("Select Complaint ID", complaint_codes)
-            if st.button("Submit Your Remarks", use_container_width=True):
-                success = crud.submit_remarks(complainee_remark,selected_code,"complainee")
+            if st.button("Submit Your Remarks", use_container_width=True,
+                         disabled=st.session_state.get("submitted",False)):
+                success = crud.submit_remarks(remark=complainee_remark,code=selected_code,
+                                              submitted_by="complainee",complainee_name=str(st.session_state["name"]))
                 if success:
+                    st.session_state["submitted"]=True
                     st.success("Remark Recorded.")
                 else:
                     st.error("Failed to record remark.")

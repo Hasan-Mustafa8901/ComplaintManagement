@@ -10,7 +10,7 @@ from services.db.crud import fetch_user_credentials
 # --- Main content ---
 st.set_page_config(
     page_title="Complaint Management System",
-    page_icon="📃",
+    page_icon=":material/home:",
     layout="wide",
     initial_sidebar_state="expanded"
 )

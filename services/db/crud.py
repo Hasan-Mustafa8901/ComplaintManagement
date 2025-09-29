@@ -365,7 +365,7 @@ def get_complaints_against(showroom_name: str):
                 models.Customer.address.label("Address"),
                 models.Customer.city.label("City"),
                 models.Customer.pin_code.label("Pin"),
-                models.Complaint.status.label("Status   ")
+                models.Complaint.status.label("Status")
             )
             .select_from(models.Complaint)
             # complainant may be NULL in some edge-cases -> we outerjoin
@@ -418,11 +418,12 @@ def get_complaints_filed(showroom_name: str):
     finally:
         session.close()
 
-def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
+def submit_remarks(remark: str, code: str, complainee_name: str, submitted_by: str) -> bool:
     if not remark or not code:
         return False
 
     session = SessionLocal()
+    now = datetime.now().strftime("%#d %b %I:%M %p")
     try:
         complaint = session.query(Complaint).filter(
             Complaint.complaint_code == code
@@ -433,8 +434,13 @@ def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
 
         if submitted_by == "admin":
             complaint.remark_admin = remark #type:ignore
+
         elif submitted_by == "complainee":
-            complaint.remark_complainee_aa = remark #type:ignore
+            new_entry = f"{complainee_name} ({now}): {remark}" if complainee_name else remark
+            if complaint.remark_complainee_aa is None:
+                complaint.remark_complainee_aa = new_entry #type:ignore
+            else:
+                complaint.remark_complainee_aa += f"\n{new_entry}"  #type:ignore
         else:
             return False
 
@@ -448,4 +454,3 @@ def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
 
     finally:
         session.close()
-

@@ -10,7 +10,7 @@ import time
 from utils.session import init_auth_state   
 
 init_auth_state()
-st.set_page_config(page_title="Admin Panel",page_icon="⚙️",layout="wide")
+st.set_page_config(page_title="Admin Panel",page_icon=":material/manage_accounts:",layout="wide")
 
 
 # --- Header ---

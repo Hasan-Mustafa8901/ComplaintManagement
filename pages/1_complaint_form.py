@@ -12,7 +12,7 @@ from utils.session import init_auth_state
 
 init_auth_state()
 # # --- Header ---
-st.set_page_config(page_title="Form",page_icon="📃",layout="wide")
+st.set_page_config(page_title="Form",page_icon=":material/article:",layout="wide")
 st.markdown("""
 <style>
 /* Remove extra space between custom header and Streamlit content */
