@@ -100,7 +100,7 @@ else:
             "Address" : c.customer.address if c.customer else "",
             "City" : c.customer.city if c.customer else "",
             "PIN" : c.customer.pin_code if c.customer else "",
-            "Status": c.status.value if c.status else "Escalated",
+            "Status": c.status.value if c.status else "Escalated", # type:ignore
             "Complainee Remarks" : getattr(c,"remark_complainee_aa",None),
             "Final Remarks" : getattr(c,"remark_admin",None),
             "Flag" : c.flag.value if c.flag else None,
@@ -184,11 +184,10 @@ with colC:
 
     st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
     if st.button("Export to OneDrive",use_container_width=True):
-        
+        pass
 
 
-
-# 📑 PAGINATION
+#  PAGINATION
 # --------------------------------------
 total_pages = (total + per_page - 1) // per_page
 st.write(f"Page {page} / {total_pages} — {total} results")
