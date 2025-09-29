@@ -113,7 +113,7 @@ def save_complaint(data: dict):
             quotation_id=quotation_id,
             booking_id=booking_id,
             remark_id=remark_id,
-            raised_by=data.get("user_id"),
+            raised_by=data.get("employee_id"),
             date_of_complaint=data.get("remarks_page", {}).get("complaint_raised_date")
         )
         code, serial = crud.generate_complaint_code(session, complaint)

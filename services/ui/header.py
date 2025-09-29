@@ -1,7 +1,7 @@
 ## services/ui/header.py
 import streamlit as st
 
-def render_header(username="User", header_height=80, logo_url="https://placehold.co/36/white/black?text=LOGO&font=oswald"):
+def render_header(username="User", header_height=80, logo_url="https://placehold.co/40/white/black?text=ASIJA&font=oswald"):
     """
     Render a fixed custom header with logo, title, and user info.
     Sidebar is pushed below the header. Custom header stays in front.

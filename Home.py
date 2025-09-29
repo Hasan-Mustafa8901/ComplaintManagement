@@ -1,84 +1,95 @@
-##
-##      THIS PAGE MIGHT NEED TO REFACTORED 
-##      IF WE DECOUPLE THE FRONTEND FROM BACKEND
-##
 ## Home.py (Landing Page + Login Form)
 import streamlit as st
+import streamlit_authenticator as stauth
+from streamlit_authenticator.utilities import LoginError
 from services.ui.header import render_header
-from services.ui.dashboards import render_user_dashboard,render_admin_dashboard
-from utils.authentication import login_user, logout_user, get_current_user
-import time
-from datetime import datetime
-from services.db import crud 
-from services.db.models import Role,Employee
+from services.ui.dashboards import render_user_dashboard, render_admin_dashboard
+from services.db.models import Role, Employee
+from services.db.crud import fetch_user_credentials
+
 # --- Main content ---
 st.set_page_config(
-             page_title="Complaint Management System",
-             page_icon="📃",
-             layout="wide",
-             initial_sidebar_state="expanded"
-         )
+    page_title="Complaint Management System",
+    page_icon=":material/home:",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 # --- HEADER ---
-render_header(username=st.session_state.get("name",""))
+render_header(username=st.session_state.get("name", ""))
 st.markdown("""
 <style>
 /* Remove extra space between custom header and Streamlit content */
 .block-container {
-    padding-top: 1.5rem !important;  /* reduce from default ~6rem */
+    padding-top: 1.5rem !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# ------------------------------------
-#            Dashboard UI 
-#    is rendered based on user role
-# ------------------------------------
+# ------------------------------
+# Authenticator Setup
+# ------------------------------
+credentials = fetch_user_credentials() or {}
 
-def render_dashboard_for(user):
-    if user.role == Role.USER:
+authenticator = stauth.Authenticate(
+    credentials,
+    "some_signature_key",
+    "some_cookie_name",
+    30
+)
+
+# ------------------------------
+# Render Login Form
+# ------------------------------
+try:
+    col1,col2,col3 = st.columns([1,2,1])
+    with col2:
+        authenticator.login()
+except LoginError as e:
+    st.error(e)
+
+# ------------------------------
+# Dashboard UI (by role)
+# ------------------------------
+def render_dashboard_for(user: Employee):
+    if user["role"] == Role.USER.value:
         render_user_dashboard(user)
     else:
         render_admin_dashboard()
 
-# --- CHECK IF USER IS LOGGED IN ---
-user: Employee = get_current_user()
-# ----------------------------------
-#           Authentication
-# ----------------------------------
-if not user:
-    # Show login form
-    with st.form("login_form",clear_on_submit=True):
-        st.subheader("Login")
-        username = st.text_input("Username")
-        password = st.text_input("Password", type="password")
-        submit = st.form_submit_button("Login")
-    if submit:
-        if login_user(username, password):
-            st.success("✅ Login successful!")
-            time.sleep(1)
-            st.rerun()
-        else:
-            st.error("❌ Invalid username or password")
-            time.sleep(1)
+# ------------------------------
+# Auth Flow
+# ------------------------------
+if st.session_state["authentication_status"]:
+    st.sidebar.success(f"Welcome {st.session_state['name']}")
 
-else:
-    # Logged-in landing page
-    st.sidebar.success(f"Welcome {user.name} ({user.role.value})")
-    if st.sidebar.button("Logout",use_container_width=True):
-        logout_user()
-        st.rerun()
+    # Get current user info from credentials
+    if credentials and "usernames" in credentials and st.session_state["username"] in credentials["usernames"]:
+        user_info = credentials["usernames"][st.session_state["username"]]
+    else:
+        st.error("User credentials not found. Please contact the administrator.")
+        st.stop()
 
+    # Save into session_state for reuse
+    st.session_state["employee_id"] = user_info.get("employee_id")
+    st.session_state["role"] = user_info.get("role")
+    st.session_state["user_showroom_id"] = user_info.get("showroom_id")
+
+    # Sidebar profile info
     with st.sidebar:
-        st.empty()
-        with st.container(border=True,gap=None,vertical_alignment="distribute"):
-            st.write(f"**Name** : {user.name}")
-            st.write(f"**Username** : {user.username}")
-            st.write(f"**Role** : {user.role.value}")
-    render_dashboard_for(user)
+        with st.container(border=True, gap=None):
+            st.write(f"**Name** : {user_info['name']}")
+            st.write(f"**Username** : {st.session_state['username']}")
+            st.write(f"**Role** : {user_info['role']}")
 
+        # if st.button("Logout", use_container_width=True):
+        authenticator.logout()
+            # st.rerun()
 
-    # ----- Panels -----------
+    # Render dashboards depending on role
+    render_dashboard_for(user_info)
+
+    # ----- Panels ---------
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
         if st.button("Complaint Form", use_container_width=True):
@@ -87,11 +98,11 @@ else:
         if st.button("Dashboard", use_container_width=True):
             st.switch_page("pages/2_dashboard.py")
     with col3:
-        if user.role.value == "admin":
+        if user_info["role"] == "admin":
             if st.button("Admin Panel", use_container_width=True):
                 st.switch_page("pages/3_admin_panel.py")
         else:
-            st.info("Admin Panel (Restricted)",icon="🔒")
+            st.info("Admin Panel (Restricted)", icon="🔒")
             st.markdown("""
             <style>
             div[data-testid="stAlertContainer"]:last-of-type {
@@ -104,4 +115,13 @@ else:
             }
             </style>
             """, unsafe_allow_html=True)
+
     st.markdown("---")
+
+elif st.session_state["authentication_status"] is False:
+    st.error("❌ Invalid Username/Password")
+
+elif st.session_state["authentication_status"] is None:
+    col1,col2,col3 = st.columns([1,2,1])
+    with col2:
+        st.warning("Please enter your credentials")

@@ -1,11 +1,13 @@
 import streamlit as st
 from services.ui.header import render_header
 import time
+from utils.session import init_auth_state   
+
+init_auth_state()
 
 
 st.set_page_config(page_title="Complaints Tracker",page_icon="🔍",layout="wide")
 
-# user= require_login(role=models.Role.ADMIN)  # any logged-in user can access
 # ---- Rendering header --------
 render_header()
 st.markdown("""
@@ -16,5 +18,12 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
+
 # -------------------------------   
-st.image(r"C:\Users\hasan\DataScience\Work\ComplaintManagement\assets\work-in-progress.png")
+if st.session_state.get("authentication_status"):
+    st.info("This page is underdevelopment.")
+
+elif st.session_state.get("authentication_status") is False:
+    st.error("You need to authenticate with correct credentials",icon="❌")
+elif st.session_state.get("authentication_status") is None:
+    st.warning("You need to authenticate",icon="🔒")

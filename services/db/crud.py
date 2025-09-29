@@ -35,6 +35,17 @@ def get_showroom_id_by_name(session:Session, name:str, dealership_id: int):
     showroom= q.first()
     return showroom.showroom_id if showroom else None
 
+def get_showroom_name_by_id(showroom_id: int):
+    session: Session = SessionLocal()
+    try:
+        q = session.query(Showroom.name).filter_by(showroom_id = showroom_id).scalar()
+        return q
+    except Exception as e:
+        print("from:get_showroom_name_by_id\n{e}")
+        return None
+    finally:
+        session.close()
+
 def generate_complaint_code(session: Session, complaint: Complaint):
     """Generate complaint code in format: MM/Complainant/Complainee/S.No."""
     month = int(datetime.now().strftime("%m"))
@@ -296,25 +307,32 @@ def get_complaints_per_status():
     finally:
         session.close()
 
-# def number_of_complaints_per_showroom():
-#     """Returns number of complaints, with number of each """
-#     session: Session = SessionLocal()
-#     current_year, current_month = date.today().year, date.today().month 
-    
-#     try:
-#         results = (
-#             session.query(
-#                 Dealership.name.label("Dealership"),
-#                 func.count(Complaint.complaint_id).label("Raised Complaint Count"),
-#                 func.count(Complaint.complaint_id).label("Raised Complaint Count"),
-#             )
-#             .join(Dealership,Dealership.)
-#         )
-#     except Exception as e:
-#         print(str(e))
-#     finally:
-#         session.close()
+def fetch_user_credentials():
+    session: Session = SessionLocal()
+    try:
+        users = session.query(Employee.employee_id,
+                            Employee.name,
+                            Employee.password_hash,
+                            Employee.username,
+                            Employee.role,
+                            Employee.showroom_id,
+                            Employee.is_logged_in).all()
 
+        credentials = {"usernames":{}}
+        for user in users:
+            credentials["usernames"][user.username]={
+                "name":user.name,
+                "password":user.password_hash,
+                "role":user.role.value,
+                "showroom_id":user.showroom_id,
+                "employee_id":user.employee_id,
+                "is_logged_in":user.is_logged_in,
+            }
+        return credentials
+    except Exception as e:
+        print(f"Error: {e}")
+    finally:
+        session.close()
 
 def number_of_complaints_per_aa():
     """Returns the number of complaints filed by each user (unique by user_id) for the current month."""
@@ -371,7 +389,7 @@ def get_complaints_against(showroom_name: str):
                 models.Customer.address.label("Address"),
                 models.Customer.city.label("City"),
                 models.Customer.pin_code.label("Pin"),
-                models.Complaint.status.label("Status   ")
+                models.Complaint.status.label("Status")
             )
             .select_from(models.Complaint)
             # complainant may be NULL in some edge-cases -> we outerjoin
@@ -424,35 +442,33 @@ def get_complaints_filed(showroom_name: str):
     finally:
         session.close()
 
-def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
+def submit_remarks(remark: str, code: str, submitted_by: str, complainee_name: str | None = None) -> bool:
     if not remark or not code:
-        print("[submit_remarks] Empty remark or code")
         return False
 
     session = SessionLocal()
+    now = datetime.now().strftime("%#d %b %I:%M %p")
     try:
         complaint = session.query(Complaint).filter(
             Complaint.complaint_code == code
         ).first()
 
         if not complaint:
-            print(f"[submit_remarks] Complaint not found for code={code}")
             return False
 
-        print(f"[submit_remarks] Found Complaint ID={complaint.complaint_id}")
-
         if submitted_by == "admin":
-            print(f"[submit_remarks] Setting admin remark = {remark}")
             complaint.remark_admin = remark #type:ignore
+
         elif submitted_by == "complainee":
-            print(f"[submit_remarks] Setting complainee remark = {remark}")
-            complaint.remark_complainee_aa = remark #type:ignore
+            new_entry = f"{complainee_name} ({now}): {remark}" if complainee_name else remark
+            if complaint.remark_complainee_aa is None:
+                complaint.remark_complainee_aa = new_entry #type:ignore
+            else:
+                complaint.remark_complainee_aa += f"\n{new_entry}"  #type:ignore
         else:
-            print(f"[submit_remarks] Invalid submitted_by: {submitted_by}")
             return False
 
         session.commit()
-        print("[submit_remarks] Commit successful")
         return True
 
     except Exception as e:
@@ -462,4 +478,3 @@ def submit_remarks(remark: str, code: str, submitted_by: str) -> bool:
 
     finally:
         session.close()
-
