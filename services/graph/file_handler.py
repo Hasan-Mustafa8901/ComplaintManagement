@@ -53,8 +53,8 @@ def append_row(drive_id: str, item_id: str, sheet_name: str, row_data: dict):
         ws = wb[sheet_name]
     
     codes = [ cell.value for cell in ws["A"][1:] ]
-    if row_data["complaint_code"] in codes:
-        print(f"Complaint Code : {row_data['complaint_code']} already logged. Skipping.")
+    if row_data["Complaint Code"] in codes:
+        print(f"Complaint Code : {row_data["Complaint Code"]} already logged. Skipping.")
     else:
         ws.append(list(row_data.values()))
 

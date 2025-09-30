@@ -115,6 +115,7 @@ def query_complaints(filters=None, offset=0, limit=50):
         joinedload(models.Complaint.customer),
         joinedload(models.Complaint.booking),
         joinedload(models.Complaint.vehicle),
+        joinedload(models.Complaint.filed_by_employee),
         joinedload(models.Complaint.complainant_showroom_rel),
         joinedload(models.Complaint.complainant_dealership_rel),
         joinedload(models.Complaint.complainee_showroom_rel),
@@ -153,6 +154,87 @@ def query_complaints(filters=None, offset=0, limit=50):
     rows = q.order_by(models.Complaint.raised_at).offset(offset).limit(limit).all()
     return rows, total
 
+def get_entire_complaint_data(complaint_code: list[str]):
+    ''''''
+    session: Session = SessionLocal()
+    try:
+        complaints = (
+            session.query(models.Complaint)
+            .options(
+                joinedload(models.Complaint.customer),
+                joinedload(models.Complaint.booking),
+                joinedload(models.Complaint.quotation),
+                joinedload(models.Complaint.vehicle),
+                joinedload(models.Complaint.remark),
+                joinedload(models.Complaint.filed_by_employee),
+                joinedload(models.Complaint.complainant_dealership_rel),
+                joinedload(models.Complaint.complainant_showroom_rel),
+                joinedload(models.Complaint.complainee_dealership_rel),
+                joinedload(models.Complaint.complainee_showroom_rel)
+            )
+            .filter(models.Complaint.complaint_code.in_(complaint_code))
+            .all()
+        )
+        results = []
+        for complaint in complaints:
+            results.append({
+                "Date of Complaint":complaint.date_of_complaint,
+                "Complaint Code": complaint.complaint_code,
+                "Status" : complaint.status.value,
+                "Risk Category":complaint.flag.value if complaint.flag is not None else None,
+                # Complaint Details
+                "Complainant Showroom":complaint.complainant_dealership_rel.name if complaint.complainant_dealership_rel else None,
+                "Complainant Dealer":complaint.complainant_showroom_rel.name if complaint.complainant_showroom_rel else None,
+                "Stationed AA at Complainant": complaint.filed_by_employee.name if complaint.filed_by_employee else None,
+                # Customer Details
+                "Customer Name" : complaint.customer.customer_name if complaint.customer else None,
+                "Relative Name" : complaint.customer.relative_name if complaint.customer else None,
+                "Contact Number" : complaint.customer.contact_number if complaint.customer else None,
+                "PAN" : complaint.customer.pan if complaint.customer else None,
+                "Aadhaar" : complaint.customer.aadhar if complaint.customer else None,
+                "DOB" : complaint.customer.date_of_birth if complaint.customer else None,
+                "Address" : complaint.customer.address if complaint.customer else None,
+                "City" : complaint.customer.city if complaint.customer else None,
+                "PIN" : complaint.customer.pin_code if complaint.customer else None,
+                # Quotation Details
+                "Customer Name.": complaint.customer.customer_name if complaint.quotation else None,
+                "Quotation Date": complaint.quotation.quotation_date if complaint.quotation else None,
+                "Quotation Number": complaint.quotation.quotation_number if complaint.quotation else None,
+                "Ex Showroom Price": complaint.quotation.ex_showroom_price if complaint.quotation else None,
+                "Ins.": complaint.quotation.ins if complaint.quotation else None,
+                "Regn. & Road Tax": complaint.quotation.road_tax if complaint.quotation else None,
+                "TCS": complaint.quotation.tcs if complaint.quotation else None,
+                "Acc.": complaint.quotation.acc if complaint.quotation else None,
+                "Total Offered Price": complaint.quotation.total_offered_price if complaint.quotation else None,
+                "Discount": complaint.quotation.discount if complaint.quotation else None,
+                "Net Offered Price": complaint.quotation.total_offered_price if complaint.quotation else None,
+                # Booking Details
+                "Booking Date":complaint.booking.booking_date if complaint.booking else None,
+                "Booking File Number":complaint.booking.booking_file_number if complaint.booking else None,
+                "Receipt":complaint.booking.receipt_number if complaint.booking else None,
+                # "Booking Amount":complaint.booking.booking_amount if complaint.booking else None,
+                "Mode of Payment":complaint.booking.mode_of_payment if complaint.booking else None,
+                # "Instrument Date":complaint.booking.instrument_date if complaint.booking else None,
+                "Instrument Number":complaint.booking.instrument_number if complaint.booking else None,
+                "Bank Name":complaint.booking.bank_name if complaint.booking else None,
+                # Vehicle Details
+                "Model Name":complaint.vehicle.model_name if complaint.vehicle else None,
+                "Variant":complaint.vehicle.variant if complaint.vehicle else None,
+                "Color":complaint.vehicle.color if complaint.vehicle else None,
+                "Offered Price":complaint.vehicle.offered_price if complaint.vehicle else None,
+                # Remarks Details
+                "Remarks by Complainant": complaint.remark.remarks_complainant if complaint.remark else None,
+                "Remarks by AA at Complainant": complaint.remark.remarks_complainant_aa if complaint.remark else None,
+                # Complainee Deatails
+                "Complainee Dealership":complaint.complainee_dealership_rel.name if complaint.complainee_dealership_rel else None,
+                "Complainee Showroom":complaint.complainee_showroom_rel.name if complaint.complainee_showroom_rel else None,
+                "AA at Complainee":complaint.remark.aa_complainee if complaint.remark else None,
+                # Final Conclusion
+                "Final Conclusion by us":complaint.remark_admin if complaint.remark_admin is None else None
+            })
+        return results
+    finally:
+        session.close()
 
 def get_all_employees(session: Session):
     return session.query(Employee).all()

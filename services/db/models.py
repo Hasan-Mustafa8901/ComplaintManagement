@@ -200,6 +200,7 @@ class Booking(Base):
     booking_file_number = Column(String)
     booking_date = Column(Date)
     receipt_number = Column(String)
+    # add Instrument Date
     instrument_number = Column(String)
     mode_of_payment = Column(String)
     bank_name = Column(String)

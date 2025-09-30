@@ -12,8 +12,6 @@ colorama==0.4.6
 cryptography==45.0.6
 darkdetect==0.8.0
 et_xmlfile==2.0.0
-extra-streamlit-components==0.1.81
-Faker==37.6.0
 gitdb==4.0.12
 GitPython==3.1.45
 greenlet==3.2.4
@@ -47,8 +45,6 @@ smmap==5.0.2
 SQLAlchemy==2.0.43
 streamlit==1.48.1
 streamlit-authenticator==0.4.2
-streamlit-card==1.0.2
-streamlit-option-menu==0.4.0
 tenacity==9.1.2
 toml==0.10.2
 tornado==6.5.2
