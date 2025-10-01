@@ -93,14 +93,14 @@ if st.session_state["authentication_status"]:
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
         if st.button("Complaint Form", use_container_width=True):
-            st.switch_page("pages/1_complaint_form.py")
+            st.switch_page("pages/1_Complaint_Form.py")
     with col2:
         if st.button("Dashboard", use_container_width=True):
-            st.switch_page("pages/2_dashboard.py")
+            st.switch_page("pages/2_Dashboard.py")
     with col3:
         if user_info["role"] == "admin":
             if st.button("Admin Panel", use_container_width=True):
-                st.switch_page("pages/3_admin_panel.py")
+                st.switch_page("pages/3_Admin_Panel.py")
         else:
             st.info("Admin Panel (Restricted)", icon="🔒")
             st.markdown("""
