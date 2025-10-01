@@ -26,6 +26,7 @@ def render_user_dashboard(user: Employee):
 
     # ------ Metrics for users -------
     col1,col2,col3,col4,col5 = st.columns(5)
+    
     col1.metric("Total Complaints",showroom_metrics["filed_this_month"],help="Total Complaints Filed This Month")
     col2.metric("Total Complaints Against",showroom_metrics["against_this_month"],help="Total Complaints Against This Month")
     col3.metric("Total Resolved Compliants", showroom_metrics["resolved_this_month"],help="")
@@ -36,11 +37,11 @@ def render_user_dashboard(user: Employee):
     with comp_against_me:
         # Add a if condition for no Complaints
         st.subheader(f"Complaint against {showroom_name}")
-        st.dataframe(df_against,hide_index=True)
+        st.dataframe(df_against,row_height=40,hide_index=True)
     with comp_filed:
         # Add a if condition for no Complaints
         st.subheader(f"Complaint Raised by {showroom_name}")
-        st.dataframe(df_filed,hide_index=True)
+        st.dataframe(df_filed,row_height=40,hide_index=True)
     # ------ Complainee Remarks --------
     colIn,colBut = st.columns([2,1])
     with colIn:
@@ -70,6 +71,7 @@ def render_admin_dashboard():
     metrics = crud.get_complaints_per_status()
     # ----- Top Metrics -------
     col01,col02,col03,col04,col05,col06 = st.columns(6)
+
     col01.metric("**Total Complaints**", metrics["total"],border=True,help="Total Complaints Filed This Month")
     col02.metric("**Escalted**", metrics["escalated"],border=True)
     col03.metric("**Resolved**", metrics["resolved"],border=True)
@@ -82,4 +84,4 @@ def render_admin_dashboard():
     with col11:
         comps_per_user= crud.number_of_complaints_per_aa()
         df_comps_per_user=pd.DataFrame(comps_per_user)
-        st.dataframe(df_comps_per_user,hide_index=True)
+        st.dataframe(df_comps_per_user,row_height=40,hide_index=True)

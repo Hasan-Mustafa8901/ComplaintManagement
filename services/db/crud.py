@@ -14,6 +14,7 @@ def get_all_dealerships():
     finally:
         session.close()
 
+
 def get_showrooms_by_dealership(dealership: str):
     session = SessionLocal()
     try:
@@ -23,6 +24,7 @@ def get_showrooms_by_dealership(dealership: str):
         return []
     finally:
         session.close()
+
 
 def get_dealership_id_by_name(session: Session, name: str):
     dealer = session.query(Dealership).filter_by(name=name).first()
@@ -241,6 +243,7 @@ def get_all_employees(session: Session):
 
 def complaint_metrics_for_showroom(showroom_name: str):
     """
+    For The User Dashboard.
     Returns dictionary:
       - filed_this_month: complaints filed by showroom this month (count)
       - against_this_month: complaints against showroom this month (including broadcasts)
@@ -335,9 +338,6 @@ def complaint_metrics_for_showroom(showroom_name: str):
     finally:
         session.close()
 
-
-
-
 def get_complaints_per_status():
     """Returns the number of complaints, total and at each status."""
     session:Session = SessionLocal()
@@ -377,7 +377,6 @@ def get_complaints_per_status():
             extract("month", Complaint.raised_at) == f"{current_month:02d}",
             Complaint.status==models.Status.PENDING_WITH_COMPLAINEE_STATION_TEAM
         ).scalar()
-
         return {
             "total" : total,
             "escalated":escalated,
@@ -386,6 +385,7 @@ def get_complaints_per_status():
             "pending_complainee" : pending_complainee,
             "pending_team":pending_team
         }
+
     finally:
         session.close()
 

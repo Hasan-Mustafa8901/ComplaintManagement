@@ -6,9 +6,9 @@ from services.db.database import SessionLocal
 from services.db import crud, models
 from services.ui.header import render_header
 from utils.authentication import hash_password
-# from services.graph.folder_utils import get_my_drive_id
-# from services.graph.file_handler import append_row
-# from services.graph.file_picker import resolve_path_to_item_id
+from services.graph.folder_utils import get_my_drive_id
+from services.graph.file_handler import append_row
+from services.graph.file_picker import resolve_path_to_item_id
 import time
 from utils.session import init_auth_state   
 
@@ -97,10 +97,10 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
                 "Address" : c.customer.address if c.customer else "",
                 "City" : c.customer.city if c.customer else "",
                 "PIN" : c.customer.pin_code if c.customer else "",
-                "Status": c.status.value if c.status else "Escalated",
+                "Status": c.status.value if c.status else "Escalated", #type:ignore
                 "Complainee Remarks" : getattr(c,"remark_complainee_aa",None),
                 "Final Remarks" : getattr(c,"remark_admin",None),
-                "Flag" : c.flag.value if c.flag else None,
+                "Flag" : c.flag.value if c.flag else None,              #type:ignore
             })
 
         df = pd.DataFrame(data)
@@ -167,7 +167,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         # st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
         flags = [f.value.title() for f in models.Flag]
         selected_flag = st.selectbox("Flag",options=["Select Flag"]+flags)
-        # st.markdown("<div style='height:27.5px'></div>", unsafe_allow_html=True)  # small spacer
+        
         if st.button("Set Flag",use_container_width=True):
             for code in selected_codes:
                     comp = session.query(models.Complaint).filter_by(complaint_code=code).first()
@@ -177,14 +177,29 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
             st.success(f"Marked {len(selected_codes)} complaint{"s" if len(selected_codes)>1 else ""} set as {selected_flag}")
             time.sleep(1)
             st.rerun()
-
-        st.markdown("<div style='height:2px'></div>", unsafe_allow_html=True)  # small spacer
-        if st.button("Export to OneDrive",use_container_width=True):
-            st.info("Work in Progress", icon="🚧")
-            time.sleep(1)
-            st.rerun()
-
-# 📑 PAGINATION
+    with st.expander("Export to OneDrive"):
+        complaints = crud.get_entire_complaint_data(selected_codes)
+        col1,col2,col3 = st.columns([1,1,1])
+        with col1:
+            file_path = st.text_input("**Save to File**", value="H/Hyundai/Master Complaint Register.xlsx",placeholder="Enter File Path")
+        with col2:
+            sheet_name = st.text_input("**Sheet Name**", value="Complaints Out",placeholder="Enter Sheet Name")
+        with col3:
+            st.markdown("<div style='height:27px'></div>", unsafe_allow_html=True)  # small spacer
+            if st.button("Export",use_container_width=True):
+                try:
+                    drive_id = get_my_drive_id()
+                    res = False
+                    for complaint in complaints:
+                        item_id = resolve_path_to_item_id(drive_id,file_path)
+                        res = append_row(drive_id,item_id,sheet_name,complaint)
+                    if res:
+                        st.success("Successfully Written to Excel.")
+                except Exception as e:
+                    st.error(f"Error: {e}",icon="❌")
+                
+# --------------------------------------
+#             Pagination
 # --------------------------------------
     total_pages = (total + per_page - 1) // per_page
     st.write(f"Page {page} / {total_pages} — {total} results")
@@ -196,6 +211,9 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         st.session_state.admin_page = min(total_pages, page+1)
         st.rerun()
 
+# --------------------------------------
+#           Employee Management
+# --------------------------------------
     # Fetch Employees
     employees = crud.get_all_employees(session=session)
     # Converting it to dataframe
