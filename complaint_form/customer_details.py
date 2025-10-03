@@ -3,8 +3,6 @@ from utils.validators import is_valid_aadhar,is_valid_contact_number,is_valid_pa
 from datetime import datetime
 
 def show():
-    # st.set_page_config(page_title="Customer Details", layout="wide")
-
     # --- Form Card Layout ---
     st.header("Customer Details")
 
@@ -23,7 +21,7 @@ def show():
         pin = st.text_input(":red[PIN Code *]",placeholder="Enter PIN code")
         city = st.text_input(":red[City *]",placeholder="Enter City")
 
-    *colempty,colbutton = st.columns(3)
+    *_, colbutton = st.columns(3)
     with colbutton:
         if st.button("Save",use_container_width=True):
             if not customer_name:
@@ -59,4 +57,3 @@ def show():
                     "city":city
                     }
                 st.success("Entries Recorded...")
-    colempty=None

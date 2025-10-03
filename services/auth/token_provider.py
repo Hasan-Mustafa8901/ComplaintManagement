@@ -58,9 +58,12 @@ def get_access_token() -> str:
         flow = pca.initiate_device_flow(scopes=SCOPES)
         if "user_code" not in flow:
             raise RuntimeError("Failed to create device flow. Check app registration & scopes.")
-        st.code(f"Please authenticate: {flow['user_code']}")
-        print(f"Please authenticate: {flow['user_code']}")
-        webbrowser.open_new_tab(flow["verification_uri"])
+        st.write("Please go to this URL to authenticate:")
+        st.markdown(f"[{flow['verification_uri']}]({flow['verification_uri']})")
+        st.code(flow["user_code"])
+
+        # print(f"Please authenticate: {flow['user_code']}")
+
         result = pca.acquire_token_by_device_flow(flow)  # waits until complete
 
     if "access_token" not in result:
