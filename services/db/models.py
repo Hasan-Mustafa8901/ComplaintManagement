@@ -108,6 +108,7 @@ class Employee(Base):
     role = Column(Enum(Role), nullable=False, default=Role.USER)
     showroom_id = Column(Integer, ForeignKey("showrooms.showroom_id"))
     is_logged_in = Column(Boolean,default=False)
+    token_cache = Column(Text)
     last_login = Column(TIMESTAMP)
 
     # Relationship

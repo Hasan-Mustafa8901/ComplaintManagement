@@ -12,19 +12,19 @@ class FolderItem(TypedDict):
     driveId: str
     id: str # Changed from itemId to id to match Graph API response
 
-def get_my_drive_id() -> str:
+def get_my_drive_id(user_id: int) -> str:
     """Return the driveId of the signed-in (service) account."""
-    token = get_access_token()
+    token = get_access_token(user_id)
     headers = {"Authorization": f"Bearer {token}"}
     resp = requests.get(f"{GRAPH_ROOT}/me/drive", headers=headers)
     if resp.status_code != 200:
         raise Exception(f"Failed to get my drive id: {resp.text}")
-    # print(resp.json()["id"])# for debugging
     return resp.json()["id"]
     # return "45f31c20aceb876d"
 
 def list_folder_items(
     drive_id: str,
+    user_id: int,
     item_id: Optional[str] = None,
     folder_path: Optional[str] = None
 ) -> List[FolderItem]:
@@ -38,7 +38,7 @@ def list_folder_items(
     if not (item_id or folder_path):
         raise ValueError("Either item_id or folder_path must be provided.")
 
-    token = get_access_token()
+    token = get_access_token(user_id)
     headers = {"Authorization": f"Bearer {token}"}
 
     if item_id:
@@ -61,7 +61,7 @@ def list_folder_items(
     ]
 
 
-def get_item_id_by_path(drive_id: str, path: str) -> Optional[str]:
+def get_item_id_by_path(drive_id: str, path: str, user_id: int) -> Optional[str]:
     """
     Given a path relative to the drive root, return the item's ID.
     Handles URL encoding for special characters in the path.
@@ -69,7 +69,7 @@ def get_item_id_by_path(drive_id: str, path: str) -> Optional[str]:
     if not path:
         return None
     
-    token = get_access_token()
+    token = get_access_token(user_id)
     headers = {"Authorization": f"Bearer {token}"}
     
     # The path needs to be URL-encoded.
@@ -89,11 +89,11 @@ def get_item_id_by_path(drive_id: str, path: str) -> Optional[str]:
         raise Exception(f"Failed to get item ID for path '{path}': {response.status_code} - {response.text}")
 
 
-def find_file_in_folder(drive_id: str, folder_path: str, filename: str) -> Optional[str]:
+def find_file_in_folder(drive_id: str, folder_path: str, filename: str, user_id: int) -> Optional[str]:
     """
     Search for a file in a given folder path and return its item_id if found.
     """
-    items = list_folder_items(drive_id, folder_path=folder_path)
+    items = list_folder_items(drive_id, user_id, folder_path=folder_path)
     for item in items:
         if item["name"].lower() == filename.lower():
             return item["id"] # Changed from itemId to id
@@ -103,7 +103,8 @@ def find_file_in_folder(drive_id: str, folder_path: str, filename: str) -> Optio
 def get_all_other_showroom_files(
     root_drive_id: str,
     complainant_drive_id: str,
-    complainant_item_id: str
+    complainant_item_id: str,
+    user_id: int
 ) -> List[Tuple[str, str]]:
     """
     Traverse the folder structure starting at root_drive_id and return a list of
@@ -121,7 +122,7 @@ def get_all_other_showroom_files(
     result: List[Tuple[str, str]] = []
 
     # 1) List dealerships under the root folder
-    dealerships = list_folder_items(root_drive_id)
+    dealerships = list_folder_items(root_drive_id,user_id)
 
     for dealer in dealerships:
         dealer_item_id = dealer["id"] # Changed from itemId to id
@@ -129,7 +130,7 @@ def get_all_other_showroom_files(
 
         try:
             # 2) List showrooms under this dealership
-            showrooms = list_folder_items(dealer_drive_id, item_id=dealer_item_id)
+            showrooms = list_folder_items(dealer_drive_id, user_id, item_id=dealer_item_id)
         except Exception:
             continue
 
@@ -139,7 +140,7 @@ def get_all_other_showroom_files(
 
             try:
                 # 3) Find 'Final' folder
-                showroom_children = list_folder_items(showroom_drive_id, item_id=showroom_item_id)
+                showroom_children = list_folder_items(showroom_drive_id, user_id, item_id=showroom_item_id)
                 final_folder_item = next(
                     (ch for ch in showroom_children if ch["name"].lower() == "final"), None
                 )
@@ -147,14 +148,14 @@ def get_all_other_showroom_files(
                     continue
 
                 # 4) Inside Final, find 'Date' folder (or use Final directly if not present)
-                final_children = list_folder_items(final_folder_item["driveId"], item_id=final_folder_item["id"])
+                final_children = list_folder_items(final_folder_item["driveId"], user_id, item_id=final_folder_item["id"])
                 date_folder_item = next(
                     (ch for ch in final_children if ch["name"].lower() == "date"), None
                 )
                 search_folder = date_folder_item or final_folder_item
 
                 # 5) List files in the target folder
-                candidates = list_folder_items(search_folder["driveId"], item_id=search_folder["id"])
+                candidates = list_folder_items(search_folder["driveId"], user_id, item_id=search_folder["id"])
                 for candidate in candidates:
                     # Check if it's the target file and not the complainant's own file
                     if candidate["name"].lower().startswith("complaint register") and \

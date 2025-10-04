@@ -188,11 +188,12 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
             st.markdown("<div style='height:27px'></div>", unsafe_allow_html=True)  # small spacer
             if st.button("Export",use_container_width=True):
                 try:
-                    drive_id = get_my_drive_id()
+                    user_id = st.session_state["employee_id"]
+                    drive_id = get_my_drive_id(user_id)
                     res = False
                     for complaint in complaints:
-                        item_id = resolve_path_to_item_id(drive_id,file_path)
-                        res = append_row(drive_id,item_id,sheet_name,complaint)
+                        item_id = resolve_path_to_item_id(drive_id,file_path,user_id)
+                        res = append_row(drive_id,item_id,user_id,sheet_name,complaint)
                     if res:
                         st.success("Successfully Written to Excel.")
                 except Exception as e:

@@ -6,9 +6,9 @@ from services.auth.token_provider import get_access_token
 
 GRAPH_ROOT = "https://graph.microsoft.com/v1.0"
 
-def download_excel(drive_id: str, item_id: str):
+def download_excel(drive_id: str, item_id: str, user_id: int):
     """Download Excel File into memory+return Etag For safe upload."""
-    token = get_access_token()
+    token = get_access_token(user_id)
     headers = {"Authorization":f"Bearer {token}"}
 
     # Get metadata for concurrency control
@@ -24,9 +24,9 @@ def download_excel(drive_id: str, item_id: str):
 
     return io.BytesIO(file_resp.content), etag
 
-def upload_excel(drive_id: str, item_id: str, content_stream: io.BytesIO, etag: str):
+def upload_excel(drive_id: str, item_id: str, user_id: int, content_stream: io.BytesIO, etag: str):
     """Uploads updated Excel back to OneDrive."""
-    token = get_access_token()
+    token = get_access_token(user_id)
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -41,9 +41,9 @@ def upload_excel(drive_id: str, item_id: str, content_stream: io.BytesIO, etag: 
         )
     resp.raise_for_status()
 
-def append_row(drive_id: str, item_id: str, sheet_name: str, row_data: dict):
+def append_row(drive_id: str, item_id: str, user_id: int, sheet_name: str, row_data: dict):
     """Append a single row of values to a worksheet in OneDrive Excel file."""
-    file_stream, etag = download_excel(drive_id, item_id)
+    file_stream, etag = download_excel(drive_id, item_id,user_id)
     wb = load_workbook(file_stream)
     if sheet_name not in wb.sheetnames:
         ws = wb.create_sheet(sheet_name)
@@ -61,5 +61,5 @@ def append_row(drive_id: str, item_id: str, sheet_name: str, row_data: dict):
         updated = io.BytesIO()
         wb.save(updated)
         updated.seek(0)
-        upload_excel(drive_id,item_id,updated,etag=etag)
+        upload_excel(drive_id,item_id,user_id,updated,etag=etag)
         return True
