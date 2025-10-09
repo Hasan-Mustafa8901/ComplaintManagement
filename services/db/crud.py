@@ -1,10 +1,12 @@
-from .models import Dealership, Showroom, Complaint, Employee
+from datetime import datetime
+from .models import Dealership, Showroom, Complaint, Employee,DailyBooking 
 from .database import SessionLocal
 from sqlalchemy import func,cast,String,and_,or_,extract
 from sqlalchemy.orm import Session,joinedload,aliased
 from datetime import datetime,date
 from . import models
 from typing import cast
+import pandas as pd
 
 def get_all_dealerships():
     session = SessionLocal()
@@ -557,6 +559,214 @@ def submit_remarks(remark: str, code: str, submitted_by: str, complainee_name: s
         session.rollback()
         print(f"[submit_remarks] Error: {e}")
         return False
+
+    finally:
+        session.close()
+
+def get_daily_booking_summary_with_defaults(start_date, end_date):
+    """
+    Returns a pivoted table (Date as index, Showroom as columns, Bookings as values)
+    for the given date range. If no data exists for today's date, it still shows the 
+    expected columns (showrooms) with None bookings.
+    """
+    session: Session = SessionLocal()
+
+    showrooms = session.query(Showroom.name).all()
+    showroom_names = [s[0] for s in showrooms]
+
+    result = (
+        session.query(
+            DailyBooking.date,
+            Showroom.name.label("Showroom"),
+            DailyBooking.number_bookings.label("Bookings")
+        )
+        .join(Showroom, Showroom.showroom_id == DailyBooking.showroom_id)
+        .filter(DailyBooking.date.between(start_date, end_date))
+        .order_by(DailyBooking.date)
+        .all()
+    )
+
+    if result:
+        df = pd.DataFrame(result, columns=["Date", "Showroom", "Bookings"])
+        pivot_df = (
+            df.pivot_table(
+                index="Date",
+                columns="Showroom",
+                values="Bookings",
+                aggfunc="sum",
+                fill_value=None  # 👈 show None instead of 0
+            ).sort_index()
+        )
+    else:
+        pivot_df = pd.DataFrame(None, index=[pd.to_datetime(date.today())], columns=showroom_names)
+        pivot_df.index.name = "Date"
+
+    for showroom in showroom_names:
+        if showroom not in pivot_df.columns:
+            pivot_df[showroom] = None
+
+    pivot_df = pivot_df[sorted(showroom_names)]
+
+    pivot_df.index = pd.to_datetime(pivot_df.index, errors="coerce").strftime("%d-%m-%Y")
+
+    return pivot_df
+
+# def get_booking_summary_with_group_totals(start_date, end_date):
+#     """
+#     Returns booking summary (Date × Showrooms) with dealership-wise total columns 
+#     inserted immediately after each group of showrooms (e.g., BR-Total after BR-*).
+#     """
+#     session = SessionLocal()
+#     try:
+#         showrooms = session.query(Showroom.name).all()
+#         showroom_names = [s[0] for s in showrooms]
+#     # --- Fetch booking data
+#         rows = session.query(
+#             DailyBooking.date,
+#             Showroom.name.label("Showroom"),
+#             DailyBooking.number_bookings.label("Bookings")
+#         ).join(Showroom, Showroom.showroom_id == DailyBooking.showroom_id)\
+#          .filter(DailyBooking.date.between(start_date, end_date))\
+#          .order_by(DailyBooking.date)\
+#          .all()
+
+
+#         if rows:
+#             df = pd.DataFrame(rows, columns=["Date", "Showroom", "Bookings"])
+
+#         # --- Pivot the data into a table: Date × Showroom
+#             pivot_df = (
+#                 df.pivot_table(
+#                     index="Date",
+#                     columns="Showroom",
+#                     values="Bookings",
+#                     aggfunc="sum",
+#                     fill_value=None
+#                 ).sort_index()
+#             )
+
+#             # --- Define dealership groups
+#             groups = {
+#                 "BR": ["BR-SHN", "BR-MHN", "BR-GNR"],
+#                 "JSV": ["JSV-GMT", "JSV-RR"],
+#                 "SAS": ["SAS-STR", "SAS-KPR", "SAS-TLB", "SAS-ARJ"]
+#             }
+
+#             # --- Add group totals and maintain order
+#             final_cols = []
+#             for group_name, cols in groups.items():
+#                 existing_cols = [c for c in cols if c in pivot_df.columns]
+#                 if existing_cols:
+#                     # Add the existing columns
+#                     final_cols.extend(existing_cols)
+#                     # Create a new total column
+#                     pivot_df[f"{group_name}-Total"] = pivot_df[existing_cols].sum(axis=1, numeric_only=True)
+#                     # Add the total column name to the final order
+#                     final_cols.append(f"{group_name}-Total")
+
+#             # --- Ensure all columns are included
+#             remaining_cols = [c for c in pivot_df.columns if c not in final_cols]
+#             final_cols.extend(remaining_cols)
+
+#             # --- Reorder columns
+#             pivot_df = pivot_df[final_cols]
+
+#             pivot_df.index = pd.to_datetime(pivot_df.index, errors="coerce").strftime("%d-%m-%Y")
+
+#             return pivot_df
+#         else:
+#             pivot_df = pd.DataFrame(None, index=[pd.to_datetime(date.today())], columns=showroom_names)
+#             pivot_df.index.name = "Date"
+
+#         for showroom in showroom_names:
+#             if showroom not in pivot_df.columns:
+#                 pivot_df[showroom] = None
+
+#         pivot_df = pivot_df[sorted(showroom_names)]
+
+#         pivot_df.index = pd.to_datetime(pivot_df.index, errors="coerce").strftime("%d-%m-%Y")
+
+#         return pivot_df
+
+#     finally:
+#         session.close()
+
+def get_booking_summary_with_group_totals(start_date, end_date):
+    """
+    Returns a static booking summary (Date × Showrooms) with dealership-wise total columns
+    inserted immediately after each group of showrooms (e.g., BR-Total after BR-*).
+    Missing data shows None instead of 0.
+    """
+    session = SessionLocal()
+    try:
+        # --- Define dealership groups
+        groups = {
+            "BR": ["BR-SHN", "BR-MHN", "BR-GNR"],
+            "JSV": ["JSV-GMT", "JSV-RR"],
+            "SAS": ["SAS-STR", "SAS-KPR", "SAS-TLB", "SAS-ARJ"]
+        }
+
+        # Flatten all showroom names from groups
+        showroom_names = [s for group in groups.values() for s in group]
+
+        # --- Fetch data
+        rows = (
+            session.query(
+                DailyBooking.date,
+                Showroom.name.label("Showroom"),
+                DailyBooking.number_bookings.label("Bookings")
+            )
+            .join(Showroom, Showroom.showroom_id == DailyBooking.showroom_id)
+            .filter(DailyBooking.date.between(start_date, end_date))
+            .order_by(DailyBooking.date)
+            .all()
+        )
+
+        # --- Create pivot table if data exists
+        if rows:
+            df = pd.DataFrame(rows, columns=["Date", "Showroom", "Bookings"])
+            pivot_df = (
+                df.pivot_table(
+                    index="Date",
+                    columns="Showroom",
+                    values="Bookings",
+                    aggfunc="sum",
+                )
+                .sort_index()
+                .reindex(columns=showroom_names)
+            )
+        else:
+            # --- No data: show current date with None values
+            pivot_df = pd.DataFrame(None, index=[pd.to_datetime(date.today())], columns=showroom_names)
+            pivot_df.index.name = "Date"
+
+        # --- Add group total columns
+        for group_name, cols in groups.items():
+            pivot_df[f"{group_name}-Total"] = pivot_df[cols].sum(axis=1, numeric_only=True)
+            # Replace NaN with None to keep consistency
+            pivot_df[f"{group_name}-Total"] = pivot_df[f"{group_name}-Total"].where(
+                pd.notnull(pivot_df[f"{group_name}-Total"]), None
+            )
+
+        # --- Reorder columns to keep totals right after each group
+        ordered_cols = []
+        for group_name, cols in groups.items():
+            ordered_cols.extend(cols)
+            ordered_cols.append(f"{group_name}-Total")
+        pivot_df = pivot_df[ordered_cols]
+
+        # --- Format date
+        pivot_df.index = pd.to_datetime(pivot_df.index, errors="coerce").strftime("%d-%m-%Y")
+
+        # --- Add final total row (sum across all dates)
+        total_row = pivot_df.sum(numeric_only=True)
+        total_row.name = "Total"
+        pivot_df = pd.concat([pivot_df, total_row.to_frame().T])
+
+        # Replace 0s with None for visual clarity
+        pivot_df = pivot_df.where(pivot_df != 0, None)
+
+        return pivot_df
 
     finally:
         session.close()

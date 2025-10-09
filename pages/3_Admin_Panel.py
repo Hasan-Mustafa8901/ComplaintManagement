@@ -35,7 +35,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
             st.write(f"**Username** : {st.session_state.get("username","")}")
             st.write(f"**Role** : {st.session_state.get("role","")}")
 
-    st.title("⚙️ Admin Panel")
+    st.title(":material/manage_accounts: Admin Panel")
 
     session = SessionLocal()
 
@@ -105,7 +105,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
 
         df = pd.DataFrame(data)
 
-        st.dataframe(df, use_container_width=True,hide_index=True,row_height=40)
+        st.dataframe(df, use_container_width=True, hide_index=True, row_height=40, selection_mode="multi-row")
 
         # Selection: complaint codes instead of IDs
         selected_codes = st.multiselect(

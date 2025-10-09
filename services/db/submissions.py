@@ -132,3 +132,21 @@ def save_complaint(data: dict):
     finally:
         session.close()
 
+def daily_bookings_reporting(data: dict):
+    session = SessionLocal()
+    try:
+        daily_bookings = models.DailyBooking(
+            date = data.get("date"),
+            showroom_id = data.get("showroom"),
+            number_bookings = data.get("delivery_today")
+        )
+        session.add(daily_bookings)
+        session.flush()
+        session.commit()
+        return True
+    except Exception as e:
+        session.rollback()
+        print(e)
+        return False
+    finally:
+        session.close()

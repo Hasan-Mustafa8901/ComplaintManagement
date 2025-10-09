@@ -1,6 +1,6 @@
 from sqlalchemy import (
     Column, Integer, ForeignKey, String,
-    Date, Text, Enum, Float,VARCHAR,Boolean,TIMESTAMP
+    Date, Text, Enum, Float,VARCHAR,Boolean,TIMESTAMP, UniqueConstraint
 )
 import enum
 from sqlalchemy.ext.declarative import declarative_base
@@ -79,6 +79,7 @@ class Showroom(Base):
     # Relationships
     dealership = relationship("Dealership", back_populates="showrooms")
     employees = relationship("Employee", back_populates="showroom")
+    daily_bookings = relationship("DailyBooking", back_populates="showroom")
     complaints_as_complainant = relationship(
         "Complaint",
         foreign_keys="[Complaint.complainant_showroom_id]",
@@ -234,6 +235,23 @@ class Remark(Base):
 
     def __repr__(self):
         return f"<Remark(id={self.remark_id})>"
+# -----------------------------------------
+#                Daily Bookings
+# -----------------------------------------
+class DailyBooking(Base):
+    __tablename__ = "daily_bookings"
+
+    id = Column(Integer,primary_key=True,autoincrement=True)
+    date = Column(Date,nullable=False)
+    showroom_id = Column(Integer,ForeignKey("showrooms.showroom_id"),nullable=False)
+    number_bookings = Column(Integer,nullable=False)
+
+    # Each(date, showroom_id) pair is unique.
+    __table_args__ = (UniqueConstraint("date","showroom_id",name="uq_date_showroom"),)
+
+    showroom = relationship("Showroom",back_populates="daily_bookings")
+    def __repr__(self):
+        return f"<DailyBookings(id={self.id},date={self.date},showroomID={self.showroom_id},NumBookings={self.number_bookings})>"
 
 
 # -----------------------------------------

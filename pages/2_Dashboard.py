@@ -1,84 +1,119 @@
+import plotly.graph_objects as go
 import streamlit as st
 from services.ui.header import render_header
 import pandas as pd
-import altair as alt
-from utils.session import init_auth_state   
+from datetime import datetime, timedelta    
+from utils.session import init_auth_state
+from services.db.crud import get_daily_booking_summary_with_defaults,get_booking_summary_with_group_totals
 
 init_auth_state()
 
+st.set_page_config(page_title="Dashboard", page_icon=":material/analytics:",layout="wide")
 # --- Header ---
-render_header(username=st.session_state.get("name",""))
+render_header(username=st.session_state.get("name","")) 
 st.markdown("""
 <style>
-/* Remove extra space between custom header and Streamlit content */
 .block-container {
-    padding-top: 0.9rem !important;  /* reduce from default ~6rem */
+    padding-top: 0.9rem !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
-if st.session_state.get("authentication_status"):
-    st.header("Dashboard")
+if st.session_state.get("authentication_status") and st.session_state.get("role") == "admin":
+
+    today = datetime.today().date()
+
+    # ---- Heading ----
+    st.header(":material/analytics: Dashboard")
+
+    # ----- Side Bar -----
     with st.sidebar:
         with st.container(border=True,gap=None,vertical_alignment="distribute"):
             st.write(f"**Name** : {st.session_state.get("name","")}")
             st.write(f"**Username** : {st.session_state.get("username","")}")
             st.write(f"**Role** : {st.session_state.get("role","")}")
 
-    st.info("This page is underdevelopment. Data and graphics on this page are representational, not real data.")
-        
-    # ----- Charts -------------
-    col_a, col_b = st.columns(2)
+    # ------------ Page Starts Here ---------------
+    # st.info("This page is underdevelopment. Data and graphics on this page are representational, not real data.")
+    col_main , col_filter = st.columns([4,2])
 
-    with col_a:
-        st.subheader("Complaint Over Time")
-        # Placeholder : Data Frame
-        df_time = pd.DataFrame({
-            "Month":["June","July","Aug"],
-            "Complaints": [10,14,20]
-        })
-        # st.bar_chart(df_time.set_index("Month"))
-        chart = (
-        alt.Chart(df_time)
-        .mark_bar(cornerRadiusTopLeft=8,cornerRadiusTopRight=8)
-        .encode(
-            x=alt.X("Month", sort=None, axis=alt.Axis(labelAngle=0,
-                                                    labelColor="black",
-                                                    labelFontSize=14)),  # 👈 labelAngle=0 makes labels horizontal
-            y="Complaints",
-            tooltip=["Month","Complaints"],
-            color=alt.value("#247fd4")
-        )
-        .properties(width="container", height=400)
+    with col_filter:
+        # Step 1: Your own clean filter options
+        filter_option = st.selectbox(
+            "Select Time Range",
+            ["Today", "Last 7 Days", "Last 15 Days", "Custom Range"]
         )
 
-        st.altair_chart(chart, use_container_width=True)
+        # Step 2: Determine date range
+        if filter_option == "Today":
+            start_date, end_date = today, today
 
-    with col_b:
-        st.subheader("Complaints by Dealership")
-        # Placeholder : Data Frame
-        df_deal = pd.DataFrame({
-            "Dealership":["BR Hyundai","JSV Hyundai","PR Hyundai","SAS Hyundai"],
-            "Complaints" : [5,8,15,3]
-        })
-        bar_chart = (
-        alt.Chart(df_deal)
-            .mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8)  # Rounded corners
-            .encode(
-                x=alt.X("Dealership", sort=None, 
-                        axis=alt.Axis(labelAngle=0,
-                                    labelFontSize=14,
-                                    labelColor="black")),  # horizontal labels
-                y="Complaints",
-                color=alt.value("#247fd4"),  # Custom color
-                tooltip=["Dealership", "Complaints"]  # Hover info
+        elif filter_option == "Last 7 Days":
+            start_date, end_date = today - timedelta(days=7), today
+
+        elif filter_option == "Last 15 Days":
+            start_date, end_date = today - timedelta(days=15), today
+
+        else:  # Custom Range
+            date_range = st.date_input(
+                "Select Custom Range",
+                [today - timedelta(days=7), today],  # default to last week
+                format="DD/MM/YYYY",
+                max_value=today
             )
-                .properties(
-                width=500,
-                height=400
-            )  
-        ) 
-        st.altair_chart(bar_chart,use_container_width=True)
+            if len(date_range) == 2:
+                start_date, end_date = date_range
+            else:
+                start_date, end_date = None, None
+
+        # Step 3: Show range
+        if start_date and end_date:
+            if start_date == end_date and start_date == today:
+                st.write(f"📆 Showing data from **today**")
+            elif start_date == end_date:
+                st.write(f"📆 Showing data from **{start_date.strftime("%d/%m/%Y")}**")
+            else:
+                st.write(f"📆 Showing data from **{start_date.strftime("%d/%m/%Y")}** to **{end_date.strftime("%d/%m/%Y")}**")
+
+    col_main.subheader("Booking Summary")
+    # booking_rep_df = get_daily_booking_summary_with_defaults(start_date,end_date)
+    # booking_rep_df = booking_rep_df.reset_index()
+    booking_rep_df = get_booking_summary_with_group_totals(start_date,end_date)
+
+    booking_rep_df.reset_index(inplace=True)
+    
+    import plotly.graph_objects as go
+    # Create Plotly Table
+    fig = go.Figure(
+        data=[go.Table(
+            header=dict(
+                values=list(booking_rep_df.columns),
+                align='center',
+                fill_color='#247fd4',
+                font=dict(color='white', size=18),
+                height=30 # reduce header height
+            ),
+            cells=dict(
+                values=[booking_rep_df[col] for col in booking_rep_df.columns],
+                align='center',
+                fill_color=[['#f8f9fa', '#e9ecef'] * (len(booking_rep_df)//2 + 1)],
+                font=dict(color='black', size=16),
+                height=30  # reduce cell height
+            )
+        )]
+    )
+
+    # Remove extra space around the table
+    fig.update_layout(
+        margin=dict(l=0, r=0, t=0, b=0),  # remove all margins
+        height=150 + len(booking_rep_df) * 30,         # auto-adjust table height
+    )
+
+    # Display in Streamlit
+    st.plotly_chart(fig, use_container_width=True)
+    if st.button("Download Report"):
+        booking_rep_df.to_csv("Test-Report.csv",index=False)
+
         
 elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")

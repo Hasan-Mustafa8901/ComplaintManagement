@@ -59,7 +59,6 @@ def get_access_token(user_id: int) -> str:
     if not result:
         # Interactive auth (opens system browser). Redirect URI must be set in the app reg (e.g. http://localhost)
         flow = pca.initiate_device_flow(scopes=SCOPES)
-        print(f"from get_access_token\n{flow}")
         if "user_code" not in flow:
             raise RuntimeError("Failed to create device flow. Check app registration & scopes.")
         # prompts user with login credentials
