@@ -135,15 +135,24 @@ def save_complaint(data: dict):
 def daily_bookings_reporting(data: dict):
     session = SessionLocal()
     try:
-        daily_bookings = models.DailyBooking(
+        existing = session.query(models.DailyBooking).filter(
+            models.DailyBooking.date == data.get("date"),
+            models.DailyBooking.date == data.get("showroom")
+        ).first()
+
+        if existing:
+            return False 
+        
+        new_booking = models.DailyBooking(
             date = data.get("date"),
             showroom_id = data.get("showroom"),
             number_bookings = data.get("delivery_today")
         )
-        session.add(daily_bookings)
+        session.add(new_booking)
         session.flush()
         session.commit()
         return True
+    
     except Exception as e:
         session.rollback()
         print(e)

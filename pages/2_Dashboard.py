@@ -1,10 +1,10 @@
 import plotly.graph_objects as go
 import streamlit as st
 from services.ui.header import render_header
-import pandas as pd
+import time
 from datetime import datetime, timedelta    
 from utils.session import init_auth_state
-from services.db.crud import get_daily_booking_summary_with_defaults,get_booking_summary_with_group_totals
+from services.db.crud import get_booking_summary_with_group_totals
 
 init_auth_state()
 
@@ -22,6 +22,7 @@ st.markdown("""
 if st.session_state.get("authentication_status") and st.session_state.get("role") == "admin":
 
     today = datetime.today().date()
+    yesterday = today - timedelta(days=1)
 
     # ---- Heading ----
     st.header(":material/analytics: Dashboard")
@@ -41,11 +42,14 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         # Step 1: Your own clean filter options
         filter_option = st.selectbox(
             "Select Time Range",
-            ["Today", "Last 7 Days", "Last 15 Days", "Custom Range"]
+            [f"Today ({today.strftime("%d-%m-%Y")})",f"Yesterday ({yesterday.strftime("%d-%m-%Y")})", "Last 7 Days", "Last 15 Days", "Custom Range"]
         )
 
         # Step 2: Determine date range
-        if filter_option == "Today":
+        if filter_option == f"Yesterday ({yesterday.strftime("%d-%m-%Y")})":
+            start_date, end_date = yesterday, yesterday
+
+        elif filter_option == f"Today ({today.strftime("%d-%m-%Y")})":
             start_date, end_date = today, today
 
         elif filter_option == "Last 7 Days":
@@ -68,22 +72,21 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
 
         # Step 3: Show range
         if start_date and end_date:
-            if start_date == end_date and start_date == today:
-                st.write(f"📆 Showing data from **today**")
+            if start_date == end_date and start_date == yesterday:
+                st.write(f"📆 Showing data from Yesterday **({yesterday.strftime("%d-%m-%Y")})**")
+            elif start_date == end_date and start_date == today:
+                st.write(f"📆 Showing data from Today **({today.strftime("%d-%m-%Y")})**")
             elif start_date == end_date:
                 st.write(f"📆 Showing data from **{start_date.strftime("%d/%m/%Y")}**")
             else:
                 st.write(f"📆 Showing data from **{start_date.strftime("%d/%m/%Y")}** to **{end_date.strftime("%d/%m/%Y")}**")
 
     col_main.subheader("Booking Summary")
-    # booking_rep_df = get_daily_booking_summary_with_defaults(start_date,end_date)
-    # booking_rep_df = booking_rep_df.reset_index()
+    
     booking_rep_df = get_booking_summary_with_group_totals(start_date,end_date)
 
     booking_rep_df.reset_index(inplace=True)
     
-    import plotly.graph_objects as go
-    # Create Plotly Table
     fig = go.Figure(
         data=[go.Table(
             header=dict(
@@ -98,25 +101,26 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
                 align='center',
                 fill_color=[['#f8f9fa', '#e9ecef'] * (len(booking_rep_df)//2 + 1)],
                 font=dict(color='black', size=16),
-                height=30  # reduce cell height
+                height=30
             )
         )]
     )
 
     # Remove extra space around the table
     fig.update_layout(
-        margin=dict(l=0, r=0, t=0, b=0),  # remove all margins
-        height=150 + len(booking_rep_df) * 30,         # auto-adjust table height
+        margin=dict(l=0, r=0, t=0, b=0),
+        height=150 + len(booking_rep_df) * 30,
     )
 
     # Display in Streamlit
     st.plotly_chart(fig, use_container_width=True)
     if st.button("Download Report"):
         st.info("This feature is underdevelopment.")
+        time.sleep(1.5)
+        st.rerun()
 
         
 elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")
 elif st.session_state.get("authentication_status") is None:
     st.warning("You need to authenticate",icon="🔒")
-

@@ -52,8 +52,11 @@ if st.session_state.get("authentication_status"):
                                 "showroom": showroom_id,
                                 "delivery_today": delivery_today
                             }
-                            if daily_bookings_reporting(data=daily_report):
-                                st.success("Report submitted successfully")
+                            success = daily_bookings_reporting(data=daily_report)
+                            if success:
+                                st.success("Submitted successfully")
+                            else:
+                                st.warning("Booking already exists for this date and showroom.")
                         else:
                             st.error("Showroom ID not found in session. Please log in again.")
         with colb:
