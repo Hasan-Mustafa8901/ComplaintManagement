@@ -35,9 +35,9 @@ if st.session_state.get("authentication_status"):
     
     showroom = st.session_state["user_showroom_id"]
     with st.container(border=True):
-        cola, colb = st.columns([5,1])
+        cola, _ = st.columns([5,1])
         with cola:
-            st.subheader(f"Enter Number of Booking for {yesterday.strftime("%d-%m-%Y")}")
+            st.subheader(f"Enter Number of Booking for {yesterday.strftime("%d-%m-%Y")} (Yesterday)")
             with st.form(clear_on_submit=True,border=False,height="content",key="delivery_data"):
                 colab, colcd = st.columns([2,3])
                 with colab:
@@ -59,8 +59,6 @@ if st.session_state.get("authentication_status"):
                                 st.warning("Booking already exists for this date and showroom.")
                         else:
                             st.error("Showroom ID not found in session. Please log in again.")
-        with colb:
-            st.subheader(today)
    
 elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")

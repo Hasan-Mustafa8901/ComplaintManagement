@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 from services.ui.header import render_header
-import time
+from services.report.bookings_report import booking_report_generator
 from datetime import datetime, timedelta    
 from utils.session import init_auth_state
 from services.db.crud import get_booking_summary_with_group_totals
@@ -19,7 +19,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-if st.session_state.get("authentication_status") and st.session_state.get("role") == "admin":
+if st.session_state.get("authentication_status") and st.session_state.get("role") ==  "admin":
 
     today = datetime.today().date()
     yesterday = today - timedelta(days=1)
@@ -110,14 +110,23 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
     fig.update_layout(
         margin=dict(l=0, r=0, t=0, b=0),
         height=150 + len(booking_rep_df) * 30,
-    )
+    ) 
 
     # Display in Streamlit
     st.plotly_chart(fig, use_container_width=True)
-    if st.button("Download Report"):
-        st.info("This feature is underdevelopment.")
-        time.sleep(1.5)
-        st.rerun()
+    
+    # ---- Download Excel ---- 
+    if not booking_rep_df.empty:
+        buffer, file_name = booking_report_generator(booking_rep_df, start_date, end_date)
+        st.download_button(
+            label="📥 Download Booking Report",
+            data=buffer,
+            file_name=file_name,
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+    else:
+        st.info("No data available for the selected range.")
+
 
         
 elif st.session_state.get("authentication_status") is False:
