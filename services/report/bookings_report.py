@@ -51,7 +51,7 @@ def booking_report_generator(df: pd.DataFrame, start_date, end_date):
             top=Side(style="thin"), bottom=Side(style="thin")
         )
     # ws.row_dimensions[2].height = 30
-    idx_col = ws.cell(row=3,column=3)
+    idx_col = ws.cell(row=3,column=1)
     idx_col.value = "Date"
     idx_col.font = Font(name="Times New Roman",bold=True, color="000000")
     idx_col.fill = PatternFill("solid", fgColor="D3D3D3")

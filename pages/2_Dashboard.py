@@ -85,7 +85,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
     
     booking_rep_df = get_booking_summary_with_group_totals(start_date,end_date)
 
-    booking_rep_df.reset_index(inplace=True)
+    booking_rep_df.reset_index(inplace=True)    
     
     fig = go.Figure(
         data=[go.Table(
