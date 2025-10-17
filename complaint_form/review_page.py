@@ -5,7 +5,7 @@
 # complaint_form/review_page.py
 import streamlit as st
 from services.db.submissions import save_complaint
-from datetime import datetime
+from datetime import datetime,date
 import time
 
 def show():
@@ -142,7 +142,10 @@ def show():
     # ---- Remarks ------
     remarks = st.session_state.get('remarks_page',{})
     date_of_complaint = remarks.get('complaint_raised_date','')
-    date_of_complaint=datetime.strftime(date_of_complaint,format="%d-   %m-%Y")
+    if date_of_complaint:
+        date_of_complaint = date_of_complaint.strftime("%d-%m-%Y")
+    else:
+        date_of_complaint = ""
     st.markdown(f"""
     <div class="card">
         <h3>Remarks</h3>
