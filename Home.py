@@ -7,6 +7,11 @@ from services.ui.dashboards import render_user_dashboard, render_admin_dashboard
 from services.db.models import Role, Employee
 from services.db.crud import fetch_user_credentials
 
+# --- Auth keys ---
+cookie_key = st.secrets["auth"]["cookie_key"]
+cookie_name = st.secrets["auth"]["cookie_name"]
+COOKIE_DURATION = 30
+
 # --- Main content ---
 st.set_page_config(
     page_title="Complaint Management System",
@@ -33,9 +38,9 @@ credentials = fetch_user_credentials() or {}
 
 authenticator = stauth.Authenticate(
     credentials,
-    "some_signature_key",
-    "some_cookie_name",
-    30
+    cookie_name=cookie_name,
+    cookie_key=cookie_key,
+    cookie_expiry_days=COOKIE_DURATION
 )
 
 # ------------------------------

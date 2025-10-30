@@ -1,7 +1,7 @@
 from datetime import datetime
 from .models import Dealership, Showroom, Complaint, Employee,DailyBooking 
 from .database import SessionLocal
-from sqlalchemy import func,cast,String,and_,or_,extract
+from sqlalchemy import func,cast,and_,or_,extract
 from sqlalchemy.orm import Session,joinedload,aliased
 from datetime import datetime,date
 from . import models
