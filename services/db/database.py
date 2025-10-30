@@ -38,27 +38,27 @@ import os
 from contextlib import contextmanager
 
 # Read DB URL from secrets (Streamlit) or env fallback
-DATABASE_URL = None
-try:
-    DATABASE_URL = st.secrets["database"]["url"]
-except Exception:
-    DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///complaints.db")
+# DATABASE_URL = None
+# try:
+DATABASE_URL = st.secrets["database"]["url"]
+# except Exception:
+#     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///complaints.db")
 
-# Detect sqlite (development) vs server DB
-IS_SQLITE = DATABASE_URL.startswith("sqlite")
+# # Detect sqlite (development) vs server DB
+# IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
-# Engine options tuned for web apps
-if IS_SQLITE:
-    # SQLite (development)
-    engine = create_engine(
-        DATABASE_URL,
-        connect_args={"check_same_thread": False},
-        echo=False,
-        future=True,
-    )
-else:
-    # Postgres / Neon / cloud DB — tuned pool settings
-    engine = create_engine(
+# # Engine options tuned for web apps
+# if IS_SQLITE:
+#     # SQLite (development)
+#     engine = create_engine(
+#         DATABASE_URL,
+#         connect_args={"check_same_thread": False},
+#         echo=False,
+#         future=True,
+#     )
+# else:
+#     # Postgres / Neon / cloud DB — tuned pool settings
+engine = create_engine(
         DATABASE_URL,
         pool_pre_ping=True,
         pool_size=5,          # keep small on serverless environments
