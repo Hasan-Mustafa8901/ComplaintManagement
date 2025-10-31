@@ -27,21 +27,28 @@ def render_user_dashboard(user: Employee):
     # ------ Metrics for users -------
     col1,col2,col3,col4,col5 = st.columns(5)
     
-    col1.metric("Total Complaints",showroom_metrics["filed_this_month"],help="Total Complaints Filed This Month")
-    col2.metric("Total Complaints Against",showroom_metrics["against_this_month"],help="Total Complaints Against This Month")
-    col3.metric("Total Resolved Compliants", showroom_metrics["resolved_this_month"],help="")
-    col4.metric("Active Complaints Raised",showroom_metrics["filed_active"],help="Complaints Filed")
-    col5.metric("Active Complaints Against", showroom_metrics["against_active"], help="Compliants Against")
+    col1.metric(f"Complaints Raised by {showroom_name}",showroom_metrics["filed_this_month"],help=f"Total complaints raised by {showroom_name} (this month)")
+    col2.metric(f"Complaints Against {showroom_name}",showroom_metrics["against_this_month"],help=f"Total complaints against {showroom_name} (this month)")
+    col3.metric("Total Resolved Complaints", showroom_metrics["resolved_this_month"],help=f"Complaints against {showroom_name} that got resolved (this month)")
+    col4.metric(f"Active Complaints Raised by {showroom_name}",showroom_metrics["filed_active"],help=f"Complaints raised by {showroom_name} (that are NOT resolved)")
+    col5.metric(f"Active Complaints Against {showroom_name}", showroom_metrics["against_active"], help=f"Compliants Against {showroom_name} (that are NOT resolved)")
+    
     # ------- Complaints table -------
     comp_against_me, comp_filed = st.columns(2)
     with comp_against_me:
         # Add a if condition for no Complaints
         st.subheader(f"Complaint against {showroom_name}")
-        st.dataframe(df_against,row_height=40,hide_index=True)
+        if df_against.empty:
+            st.info(f"No complaints found against {showroom_name}.", icon="ℹ️")  
+        else:
+            st.dataframe(df_against,row_height=40,hide_index=True)
     with comp_filed:
         # Add a if condition for no Complaints
         st.subheader(f"Complaint Raised by {showroom_name}")
-        st.dataframe(df_filed,row_height=40,hide_index=True)
+        if df_filed.empty:
+            st.info(f"No complaints found against {showroom_name}.", icon="ℹ️")  
+        else:
+            st.dataframe(df_filed,row_height=40,hide_index=True)
     # ------ Complainee Remarks --------
     colIn,colBut = st.columns([2,1])
     with colIn:
@@ -63,7 +70,7 @@ def render_user_dashboard(user: Employee):
 
         else:
             st.markdown("<div style='height:28px;'></div>",unsafe_allow_html=True)
-            st.info("No complaints found against you.", icon="ℹ️")
+            st.info(f"No complaints found against {showroom_name}.", icon="ℹ️")
 
 
 def render_admin_dashboard(): 
