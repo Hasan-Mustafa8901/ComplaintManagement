@@ -22,6 +22,7 @@ def show():
         # Complainant Showroom
         if complainant_dealership in dealership_names:
             showrooms = crud.get_showrooms_by_dealership(str(complainant_dealership))
+            # complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
             complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
         else:
             complainant_showroom = st.selectbox("Showroom *", ["Select Complainant Showroom"], key = "complainant_showroom")
@@ -29,11 +30,11 @@ def show():
     # Right Column - Complainee Info
     with col2:
         st.subheader(":red[Complainee Information]")
-        filtered = [d for d in list(dealership_names) if d != complainant_dealership]
+        filtered = [d for d in list(dealership_names) if d != complainant_dealership] # type:ignore
         complainee_dealership = st.selectbox("Dealership *",["Select Complainee Dealership","X"]+filtered, key="complainee_dealership")
 
         if complainee_dealership in dealership_names:
-            showrooms = crud.get_showrooms_by_dealership(complainee_dealership)
+            showrooms = crud.get_showrooms_by_dealership(complainee_dealership) # type:ignore
             complainee_showroom = st.selectbox("Showroom", ["Select Complainee Dealership","X"] +showrooms,
                                                key = "complainee_showroom")
         else:
