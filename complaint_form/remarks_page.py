@@ -9,7 +9,7 @@ def show():
     col1, col2 = st.columns(2)
 
     with col1:
-        remarks_by_complainant = st.text_area("Remarks by Complainant", placeholder= "Enter Remarks by Complainant")
+        remarks_by_complainant = st.text_area(":red[Remarks by Complainant *]", placeholder= "Enter Remarks by Complainant")
         aa_name = st.text_input("AA Name at Complainee",placeholder= "Enter AA Name")
 
     with col2:
@@ -18,14 +18,16 @@ def show():
 
     st.markdown("---")
 
-    *colPrev,colNext = st.columns(3,vertical_alignment="bottom")
+    _,_ ,colNext = st.columns(3,vertical_alignment="bottom")
     with colNext:
         if st.button("Save",use_container_width=True):
-            st.session_state["remarks_page"] = {
-                "remarks_by_complainant":remarks_by_complainant,
-                "aa_name":aa_name,
-                "remarks_by_aa":remarks_by_aa,
-                "complaint_raised_date":complaint_raised_date              
-            }
-            st.success("Entries Recorded...")
-        
+            if not remarks_by_complainant:
+                st.error("Enter Remarks by Complainants")
+            else:
+                st.session_state["remarks_page"] = {
+                    "remarks_by_complainant":remarks_by_complainant,
+                    "aa_name":aa_name,
+                    "remarks_by_aa":remarks_by_aa,
+                    "complaint_raised_date":complaint_raised_date              
+                }
+                st.success("Entries Recorded...")

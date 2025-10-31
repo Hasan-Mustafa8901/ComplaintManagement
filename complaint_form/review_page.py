@@ -30,6 +30,28 @@ def show():
         margin: 5px 0;
         font-size: 16px;
     }
+    .firstCol{
+        display:flex:
+        flex-direction:column;
+        width: 50%;
+    }
+    .secondCol{
+        display:flex:
+        flex-direction:column;
+        width: 50%;
+    }
+        .remarks-grid-container {
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        grid-template-rows: auto auto; 
+        gap: 20px; 
+    }
+    .remarks-col {
+        min-height: 100px; 
+    }
+    .date-of-complaint p {
+        text-align: right; 
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -39,11 +61,11 @@ def show():
     <div class="card">
         <h3>Dealership Details</h3>
         <div style="display: flex; justify-content: space-between;">
-            <div>
+            <div class="firstCol">
                 <p><b>Complainant Dealership:</b> {dealer_data.get('complainant_dealership','')}</p>
                 <p><b>Complainee Dealership:</b> {dealer_data.get('complainant_showroom','')}</p>
             </div>
-            <div>
+            <div class="secondCol">
                 <p><b>Complainant Showroom:</b> {dealer_data.get('complainee_dealership','')}</p>
                 <p><b>Complainee Showroom:</b> {dealer_data.get('complainee_showroom','')}</p>
             </div>
@@ -56,14 +78,14 @@ def show():
     <div class="card">
         <h3>Customer Details</h3>
         <div style="display: flex; justify-content: space-between;">
-            <div>
+            <div class="firstCol">
                 <p><b>Customer Name:</b> {customer_data.get('customer_name','')}</p>
                 <p><b>Aadhar:</b> {customer_data.get('aadhar','')}</p>
                 <p><b>PAN:</b> {customer_data.get('pan','')}</p>
                 <p><b>Address:</b> {customer_data.get('address','')}</p>
                 <p><b>City:</b> {customer_data.get('city','')}</p>
             </div>
-            <div>
+            <div class="secondCol">
                 <p><b>Relative Name:</b> {customer_data.get('relative_name','')}</p>
                 <p><b>Contact Number:</b> {customer_data.get('contact_number','')}</p>
                 <p><b>Date of Birth:</b> {customer_data.get('dob','')}</p>
@@ -79,7 +101,7 @@ def show():
     <div class="card">
         <h3>Quotation Details</h3>
         <div style="display: flex; justify-content: space-between;">
-            <div>
+            <div class="firstCol">
                 <p><b>Customer Name:</b> {quotation_data.get('customer_name','')}</p>
                 <p><b>Quotation Number:</b> {quotation_data.get('quotation_number','')}</p>
                 <p><b>Ex-Showroom Price:</b> {quotation_data.get('x_showroom_price','')}</p>
@@ -87,7 +109,7 @@ def show():
                 <p><b>Total Offered Price:</b> {quotation_data.get('total_offered_price','')}</p>
                 <p><b>Net Offered Price:</b> {quotation_data.get('net_offered_price','')}</p>
             </div>
-            <div>
+            <div class="secondCol">
                 <p><b>Quotation Date:</b> {quotation_data.get('quotation_date','')}</p>
                 <p><b>Regn. & Road Tax:</b> {quotation_data.get('road_tax','')}</p>
                 <p><b>TCS:</b> {quotation_data.get('tcs','')}</p>
@@ -108,14 +130,14 @@ def show():
     <div class="card">
         <h3>Booking Details</h3>
         <div style="display: flex; justify-content: space-between;">
-            <div>
+            <div class="firstCol">
                 <p><b>Verified:</b> {verified}</p>
                 <p><b>Booking File Number:</b> {booking_data.get('booking_file_number','')}</p>
                 <p><b>Receipt Number:</b> {booking_data.get('receipt_number','')}</p>
                 <p><b>Booking Amount:</b> {booking_data.get('booking_amt','')}</p>
                 <p><b>Mode of Payment:</b> {booking_data.get('mode_of_payment','')}</p>
             </div>
-            <div>
+            <div class="secondCol">
                 <p><b>Booking Date:</b> {booking_data.get('booking_date','')}</p>
                 <p><b>Instrument Date:</b> {booking_data.get('instrument_date','')}</p>
                 <p><b>Instrument Number:</b> {booking_data.get('instrument_number','')}</p>
@@ -129,14 +151,14 @@ def show():
     <div class="card">
         <h3>Vehicle Details</h3>
         <div style="display: flex; justify-content: space-between;">
-            <div>
+            <div class="firstCol">
                 <p><b>Model Name:</b> {vehicle_data.get('model_name','')}</p>
                 <p><b>Variant:</b> {vehicle_data.get('variant','')}</p>
             </div>
-            <div>
+            <div class="secondCol">
                 <p><b>Color:</b> {vehicle_data.get('color','')}</p>
                 <p><b>Offered Price:</b> {vehicle_data.get('offered_price','')}</p>
-    </div>
+            </div>
     """, unsafe_allow_html=True)
 
     # ---- Remarks ------
@@ -150,15 +172,16 @@ def show():
     <div class="card">
         <h3>Remarks</h3>
         <div style="display: flex; justify-content: space-between;">
-            <div>
+            <div class="firstCol">
                 <p><b>Remarks by Complainant:</b> {remarks.get('remarks_by_complainant','')}</p>
-                <p><b>Remarks by AA at Complainant:</b> {remarks.get('aa_name','')}</p>
+                <p><b>AA Name at Complainee:</b> {remarks.get('aa_name','')}</p>
             </div>
-            <div>
-                <p><b>AA Name at Complainee:</b> {remarks.get('remarks_by_aa','')}</p>   
+            <div class="secondCol">
+                <p><b>Remarks by AA at Complainant:</b> {remarks.get('remarks_by_aa','')}</p>   
                 <p><b>Date of Complaint:</b> {date_of_complaint}</p>   
     </div>
     """, unsafe_allow_html=True)
+
     # --- Final Submit Button ---
     if st.button("✅ Submit Complaint", use_container_width=True):
         success, error = save_complaint(dict(st.session_state))

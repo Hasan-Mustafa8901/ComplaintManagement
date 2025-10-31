@@ -19,7 +19,7 @@ def show():
         receipt_number = st.text_input("Receipt Number", placeholder="Enter Receipt Number")
         booking_amt = st.number_input("Booking Amount", placeholder="Enter Booking Amount", step=1000.00)
         mode_of_payment = st.text_input("Mode Of Payment", placeholder="Enter Payment Method")
-        verified = st.checkbox("**Verified**",width="stretch")
+        verified = st.checkbox("**Booking Verified By Audit Assistant**",width="stretch")
     
     with col2:
         booking_date = st.date_input("Booking Date",format="DD/MM/YYYY",max_value=datetime.now())
@@ -29,7 +29,7 @@ def show():
     
     st.markdown("---")
     
-    col,colSubmit = st.columns([2,1])
+    _ ,colSubmit = st.columns([2,1])
     with colSubmit:
         if st.button("Save",use_container_width=True):
             st.session_state["booking_details"] = {
