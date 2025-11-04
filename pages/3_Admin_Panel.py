@@ -1,7 +1,7 @@
 # pages/admin_panel.py
 import streamlit as st
 import pandas as pd
-from ComplaintManagement.services.db import query
+from services.db import query
 from services.db.models import Role
 from services.db.database import SessionLocal
 from services.db import models

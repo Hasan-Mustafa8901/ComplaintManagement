@@ -1,7 +1,7 @@
 # pages/complaint_form/dealer_showroom_details.py
 import streamlit as st
 from utils.validators import dealer_showroom
-from ComplaintManagement.services.db import query
+from services.db import query
 
 def show():
     # st.set_page_config(page_title="Complaint Form", layout="wide")
