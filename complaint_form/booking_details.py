@@ -19,6 +19,7 @@ def show():
         receipt_number = st.text_input("Receipt Number", placeholder="Enter Receipt Number")
         booking_amt = st.number_input("Booking Amount", placeholder="Enter Booking Amount", step=1000.00)
         mode_of_payment = st.text_input("Mode Of Payment", placeholder="Enter Payment Method")
+        st.markdown("<div style='height:5px;'></div>",unsafe_allow_html=True)
         verified = st.checkbox("**Booking Verified By Audit Assistant**",width="stretch")
     
     with col2:

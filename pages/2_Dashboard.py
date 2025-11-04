@@ -4,7 +4,7 @@ from services.ui.header import render_header
 from services.report.bookings_report import booking_report_generator
 from datetime import datetime, timedelta    
 from utils.session import init_auth_state
-from services.db.crud import get_booking_summary_with_group_totals
+from ComplaintManagement.services.db.query import get_booking_summary_with_group_totals
 
 init_auth_state()
 

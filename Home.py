@@ -5,7 +5,7 @@ from streamlit_authenticator.utilities import LoginError
 from services.ui.header import render_header
 from services.ui.dashboards import render_user_dashboard, render_admin_dashboard
 from services.db.models import Role, Employee
-from services.db.crud import fetch_user_credentials
+from services.db.query import fetch_user_credentials
 
 # --- Auth keys ---
 cookie_key = st.secrets["auth"]["cookie_key"]
@@ -51,14 +51,15 @@ try:
     with col2:
         authenticator.login()
 except LoginError as e:
-    st.error(e)
+    st.error("Could not Connect to Login")
 
 # ------------------------------
 # Dashboard UI (by role)
 # ------------------------------
 def render_dashboard_for(user: Employee):
+
     if user["role"] == Role.USER.value:
-        render_user_dashboard(user)
+        render_user_dashboard(user)    
     else:
         render_admin_dashboard()
 

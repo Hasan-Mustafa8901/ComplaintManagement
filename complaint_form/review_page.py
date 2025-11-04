@@ -5,7 +5,6 @@
 # complaint_form/review_page.py
 import streamlit as st
 from services.db.submissions import save_complaint
-from datetime import datetime,date
 import time
 
 def show():
@@ -131,7 +130,7 @@ def show():
         <h3>Booking Details</h3>
         <div style="display: flex; justify-content: space-between;">
             <div class="firstCol">
-                <p><b>Verified:</b> {verified}</p>
+                <p><b>Verified by Audit Assistant:</b> {verified}</p>
                 <p><b>Booking File Number:</b> {booking_data.get('booking_file_number','')}</p>
                 <p><b>Receipt Number:</b> {booking_data.get('receipt_number','')}</p>
                 <p><b>Booking Amount:</b> {booking_data.get('booking_amt','')}</p>
@@ -174,10 +173,10 @@ def show():
         <div style="display: flex; justify-content: space-between;">
             <div class="firstCol">
                 <p><b>Remarks by Complainant:</b> {remarks.get('remarks_by_complainant','')}</p>
-                <p><b>AA Name at Complainee:</b> {remarks.get('aa_name','')}</p>
+                <p><b>Audit Assistant Name at Complainee:</b> {remarks.get('aa_name','')}</p>
             </div>
             <div class="secondCol">
-                <p><b>Remarks by AA at Complainant:</b> {remarks.get('remarks_by_aa','')}</p>   
+                <p><b>Remarks by Audit Assistant at Complainant:</b> {remarks.get('remarks_by_aa','')}</p>   
                 <p><b>Date of Complaint:</b> {date_of_complaint}</p>   
     </div>
     """, unsafe_allow_html=True)

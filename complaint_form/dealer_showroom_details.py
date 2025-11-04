@@ -1,12 +1,11 @@
 # pages/complaint_form/dealer_showroom_details.py
 import streamlit as st
 from utils.validators import dealer_showroom
-# from dev.auto_fill import autofill_form
-from services.db import crud
+from ComplaintManagement.services.db import query
 
 def show():
     # st.set_page_config(page_title="Complaint Form", layout="wide")
-    dealerships = crud.get_all_dealerships()
+    dealerships = query.get_all_dealerships()
     dealership_names = [d.name for d in dealerships]
 
     st.header("Dealership Details")
@@ -21,7 +20,7 @@ def show():
 
         # Complainant Showroom
         if complainant_dealership in dealership_names:
-            showrooms = crud.get_showrooms_by_dealership(str(complainant_dealership))
+            showrooms = query.get_showrooms_by_dealership(str(complainant_dealership))
             # complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
             complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
         else:
@@ -34,7 +33,7 @@ def show():
         complainee_dealership = st.selectbox("Dealership *",["Select Complainee Dealership","X"]+filtered, key="complainee_dealership")
 
         if complainee_dealership in dealership_names:
-            showrooms = crud.get_showrooms_by_dealership(complainee_dealership) # type:ignore
+            showrooms = query.get_showrooms_by_dealership(complainee_dealership) # type:ignore
             complainee_showroom = st.selectbox("Showroom", ["Select Complainee Dealership","X"] +showrooms,
                                                key = "complainee_showroom")
         else:
@@ -43,12 +42,8 @@ def show():
     st.markdown("---")
     
     # # Success Button
-    col_prev,col_useless, col_next = st.columns(3)
-    # with col_prev:
-    #     if st.button("⚡ Auto-fill with Fake Data",use_container_width=True):
-    #         autofill_form(num_entries=1)
-    col_prev = None
-    col_useless = None
+    _,_, col_next = st.columns(3)
+
     with col_next:
         if st.button("Save", use_container_width=True):
             errors = dealer_showroom(complainant_dealership,complainant_showroom,complainee_dealership)

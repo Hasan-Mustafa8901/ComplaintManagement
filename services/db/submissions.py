@@ -1,6 +1,7 @@
 # services/db/submissions.py
+from services.db import query
 from .database import SessionLocal
-from services.db import models,crud
+from services.db import models
 
 
 def save_complaint(data: dict):
@@ -99,10 +100,10 @@ def save_complaint(data: dict):
         d = data.get("dealer_showroom_details",{})
         if not d.get("complainant_dealership") or not d.get("complainant_showroom"):
             return False, "Dealership Details not provided (Enter your Dealership and Showroom)"
-        complainant_dealership_id = crud.get_dealership_id_by_name(session,d['complainant_dealership'])
-        complainee_dealership_id = crud.get_dealership_id_by_name(session,d['complainee_dealership'])
-        complainant_showroom_id = crud.get_showroom_id_by_name(session,d['complainant_showroom'], complainant_dealership_id)
-        complainee_showroom_id = crud.get_showroom_id_by_name(session,d['complainee_showroom'],complainee_dealership_id)
+        complainant_dealership_id = query.get_dealership_id_by_name(session,d['complainant_dealership'])
+        complainee_dealership_id = query.get_dealership_id_by_name(session,d['complainee_dealership'])
+        complainant_showroom_id = query.get_showroom_id_by_name(session,d['complainant_showroom'], complainant_dealership_id)
+        complainee_showroom_id = query.get_showroom_id_by_name(session,d['complainee_showroom'],complainee_dealership_id)
         complaint = models.Complaint(
             complainant_dealership_id=complainant_dealership_id,   # lookup from Dealership by name
             complainant_showroom_id=complainant_showroom_id,     # lookup from Showroom by name
@@ -116,7 +117,7 @@ def save_complaint(data: dict):
             raised_by=data.get("employee_id"),
             date_of_complaint=data.get("remarks_page", {}).get("complaint_raised_date")
         )
-        code, serial = crud.generate_complaint_code(session, complaint)
+        code, serial = query.generate_complaint_code(session, complaint)
         complaint.complaint_code = code
         session.add(complaint)
         session.commit()
@@ -132,26 +133,54 @@ def save_complaint(data: dict):
     finally:
         session.close()
 
-def daily_bookings_reporting(data: dict):
+def daily_reporting(data: dict,entry_type: str):
     session = SessionLocal()
+    print(f"[daily_reporting]: {entry_type} outside try")
     try:
-        existing = session.query(models.DailyBooking).filter(
-            models.DailyBooking.date == data.get("date"),
-            models.DailyBooking.date == data.get("showroom")
-        ).first()
+        print(f"[daily_reporting]: inside try")
+        if entry_type == "booking":
+            print(f"[daily_reporting]:  if inside{entry_type}")
+            existing = session.query(models.DailyBooking).filter(
+                models.DailyBooking.date == data.get("date"),
+                models.DailyBooking.date == data.get("showroom")
+            ).first()
 
-        if existing:
-            return False 
+            if existing:
+                print(f"[daily_reporting]: {entry_type} existing: {True if existing else False}")
+                return False
+            
+            entry = models.DailyBooking(
+                date = data.get("date"),
+                showroom_id = data.get("showroom"),
+                number_bookings = data.get("bookings")
+            )
+            session.add(entry)
+            print(f"[daily_reporting]: adding the data")
+            # session.flush()
+            session.commit()
+            print(f"[daily_reporting]: commiting the data")
+            return True
         
-        new_booking = models.DailyBooking(
-            date = data.get("date"),
-            showroom_id = data.get("showroom"),
-            number_bookings = data.get("delivery_today")
-        )
-        session.add(new_booking)
-        session.flush()
-        session.commit()
-        return True
+        elif entry_type == "delivery":
+            existing = session.query(models.DailyDeliveries).filter(
+                models.DailyDeliveries.date == data.get("date"),
+                models.DailyDeliveries.date == data.get("showroom")
+            ).first()
+
+            if existing:
+                return False 
+            
+            entry = models.DailyDeliveries(
+                date = data.get("date"),
+                showroom_id = data.get("showroom"),
+                number_deliveries = data.get("deliveries")
+            )
+            session.add(entry)
+            session.flush()
+            session.commit()
+            return True
+        else:
+            raise Exception("Not a Entry Type.")
     
     except Exception as e:
         session.rollback()

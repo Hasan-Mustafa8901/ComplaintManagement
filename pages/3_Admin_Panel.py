@@ -1,9 +1,10 @@
 # pages/admin_panel.py
 import streamlit as st
 import pandas as pd
+from ComplaintManagement.services.db import query
 from services.db.models import Role
 from services.db.database import SessionLocal
-from services.db import crud, models
+from services.db import models
 from services.ui.header import render_header
 from utils.authentication import hash_password
 from services.graph.folder_utils import get_my_drive_id
@@ -75,7 +76,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         filters["q"] = query_text
 
     offset = (page - 1) * per_page
-    rows, total = crud.query_complaints(filters=filters, offset=offset, limit=per_page)
+    rows, total = query.query_complaints(filters=filters, offset=offset, limit=per_page)
 
     # --------------------------------------
     # RESULTS TABLE
@@ -153,7 +154,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
             elif len(selected_codes)>1:
                 st.warning("Select a single file to add remarks to.")
             else:
-                success = crud.submit_remarks(admin_remarks,selected_codes[0],"admin")
+                success = query.submit_remarks(admin_remarks,selected_codes[0],"admin")
                 if success:
                     st.success("Remark Recorded.")
                     time.sleep(1)
@@ -178,7 +179,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
             time.sleep(1)
             st.rerun()
     with st.expander("Export to OneDrive"):
-        complaints = crud.get_entire_complaint_data(selected_codes)
+        complaints = query.get_entire_complaint_data(selected_codes)
         col1,col2,col3 = st.columns([1,1,1])
         with col1:
             file_path = st.text_input("**Save to File**", value="H/Hyundai/Master Complaint Register.xlsx",placeholder="Enter File Path")
@@ -216,7 +217,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
 #           Employee Management
 # --------------------------------------
     # Fetch Employees
-    employees = crud.get_all_employees(session=session)
+    employees = query.get_all_employees(session=session)
     # Converting it to dataframe
     employees_df = pd.DataFrame([{
         "employee_id": e.employee_id,
@@ -258,7 +259,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
                 emp_id = row["employee_id"]
                 role = models.Role(row["role"])  # convert back to Enum
                 showroom_name = row.get("Showroom")
-                employee = session.query(crud.Employee).filter_by(employee_id=emp_id).first()
+                employee = session.query(query.Employee).filter_by(employee_id=emp_id).first()
 
                 if not employee:
                     st.warning(f"Employee ID {emp_id} not found. New users cannot be added here.",icon="⚠️")

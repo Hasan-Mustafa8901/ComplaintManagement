@@ -1,7 +1,7 @@
 from datetime import datetime
 from .models import Dealership, Showroom, Complaint, Employee,DailyBooking 
 from .database import SessionLocal
-from sqlalchemy import func,cast,and_,or_,extract
+from sqlalchemy import func, cast, and_, or_, extract
 from sqlalchemy.orm import Session,joinedload,aliased
 from datetime import datetime,date
 from . import models
@@ -187,8 +187,8 @@ def get_entire_complaint_data(complaint_code: list[str]):
                 "Status" : complaint.status.value,
                 "Risk Category":complaint.flag.value if complaint.flag is not None else None,
                 # Complaint Details
-                "Complainant Showroom":complaint.complainant_dealership_rel.name if complaint.complainant_dealership_rel else None,
-                "Complainant Dealer":complaint.complainant_showroom_rel.name if complaint.complainant_showroom_rel else None,
+                "Complainant Dealer":complaint.complainant_dealership_rel.name if complaint.complainant_dealership_rel else None,
+                "Complainant Showroom":complaint.complainant_showroom_rel.name if complaint.complainant_showroom_rel else None,
                 "Stationed AA at Complainant": complaint.filed_by_employee.name if complaint.filed_by_employee else None,
                 # Customer Details
                 "Customer Name" : complaint.customer.customer_name if complaint.customer else None,

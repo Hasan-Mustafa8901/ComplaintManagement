@@ -80,6 +80,7 @@ class Showroom(Base):
     dealership = relationship("Dealership", back_populates="showrooms")
     employees = relationship("Employee", back_populates="showroom")
     daily_bookings = relationship("DailyBooking", back_populates="showroom")
+    daily_deliveries = relationship("DailyDeliveries", back_populates="showroom")
     complaints_as_complainant = relationship(
         "Complaint",
         foreign_keys="[Complaint.complainant_showroom_id]",
@@ -253,6 +254,23 @@ class DailyBooking(Base):
     def __repr__(self):
         return f"<DailyBookings(id={self.id},date={self.date},showroomID={self.showroom_id},NumBookings={self.number_bookings})>"
 
+# -----------------------------------------
+#            Daily Deliveries
+# -----------------------------------------
+class DailyDeliveries(Base):
+    __tablename__ = "daily_deliveries"
+
+    id = Column(Integer,primary_key=True,autoincrement=True)
+    date = Column(Date,nullable=False)
+    showroom_id = Column(Integer,ForeignKey("showrooms.showroom_id"),nullable=False)
+    number_deliveries = Column(Integer,nullable=False) 
+
+    # Each(date, showroom_id) pair is unique.
+    __table_args__ = (UniqueConstraint("date","showroom_id",name="uq_date_showroom"),)
+
+    showroom = relationship("Showroom",back_populates="daily_deliveries")
+    def __repr__(self):
+        return f"<DailyDeliveries(id={self.id},date={self.date},showroomID={self.showroom_id},NumDeliveries={self.number_deliveries})>"
 
 # -----------------------------------------
 #                Complaint
