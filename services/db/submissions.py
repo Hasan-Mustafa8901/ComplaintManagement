@@ -171,6 +171,6 @@ def daily_reporting(data: dict, entry_type: str):
     except Exception as e:
         session.rollback()
         print(str(e))
-        return False,str(e)# "Ask Tech Support To Resolve This issue."
+        return False, str(e)# "Ask Tech Support To Resolve This issue."
     finally:
         session.close()

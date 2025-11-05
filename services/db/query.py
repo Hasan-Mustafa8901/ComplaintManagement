@@ -27,6 +27,25 @@ def get_showrooms_by_dealership(dealership: str):
     finally:
         session.close()
 
+def get_dealership_name_by_showroom_id(showroom_id: int) -> str | None:
+    """
+    Returns the dealership name for a given showroom_id.
+    If no matching showroom or dealership is found, returns None.
+    """
+    session: Session = SessionLocal()
+    try:
+        result = (
+            session.query(Dealership.name)
+            .join(Showroom, Showroom.dealership_id == Dealership.dealership_id)
+            .filter(Showroom.showroom_id == showroom_id)
+            .scalar()
+        )
+        return result
+    except Exception as e:
+        print(f"[get_dealership_name_by_showroom_id] Error: {e}")
+        return None
+    finally:
+        session.close()
 
 def get_dealership_id_by_name(session: Session, name: str):
     dealer = session.query(Dealership).filter_by(name=name).first()
@@ -45,7 +64,7 @@ def get_showroom_name_by_id(showroom_id: int):
         q = session.query(Showroom.name).filter_by(showroom_id = showroom_id).scalar()
         return q
     except Exception as e:
-        print("from:get_showroom_name_by_id\n{e}")
+        print(e)
         return None
     finally:
         session.close()
