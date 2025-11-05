@@ -50,18 +50,17 @@ if st.session_state.get("authentication_status"):
                     st.markdown("<div style='height:27.5px'></div>",unsafe_allow_html=True)    
                     if st.form_submit_button("Submit",disabled = time_out):
                         showroom_id = st.session_state.get("user_showroom_id")
-                        st.write(showroom_id)
                         if showroom_id:
                             daily_report = {
                                 "date": yesterday,
                                 "showroom": showroom_id,
                                 "bookings": bookings
                             }
-                            success = daily_reporting(data=daily_report,entry_type="booking")
+                            success, message = daily_reporting(data=daily_report,entry_type="booking")
                             if success:
-                                st.success("Submitted successfully")
+                                st.success(message)
                             else:
-                                st.warning("Record already exists for this date and showroom.")
+                                st.warning(message)
                         else:
                             st.error("Showroom ID not found in session. Please log in again.")
 
@@ -78,18 +77,17 @@ if st.session_state.get("authentication_status"):
                     st.markdown("<div style='height:27.5px'></div>",unsafe_allow_html=True)    
                     if st.form_submit_button("Submit",disabled = time_out):
                         showroom_id = st.session_state.get("user_showroom_id")
-                        st.write(showroom_id)
                         if showroom_id:
                             daily_report = {
                                 "date": yesterday,
                                 "showroom": showroom_id,
                                 "deliveries": deliveries
                             }
-                            success = daily_reporting(data=daily_report, entry_type="delivery")
+                            success, message = daily_reporting(data=daily_report, entry_type="delivery")
                             if success:
-                                st.success("Submitted successfully")
+                                st.success(message)
                             else:
-                                st.warning("Record already exists for this date and showroom.")
+                                st.warning(message)
                         else:
                             st.error("Showroom ID not found in session. Please log in again.")
    

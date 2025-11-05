@@ -140,7 +140,7 @@ def daily_reporting(data: dict, entry_type: str):
                 models.DailyBooking.showroom_id == data.get("showroom")
             ).first()
             if existing:
-                return False
+                return False , "Record already exists for this date and showroom."
             entry = models.DailyBooking(
                 date = data.get("date"),
                 showroom_id = data.get("showroom"),
@@ -149,14 +149,14 @@ def daily_reporting(data: dict, entry_type: str):
             session.add(entry)
             session.flush()
             session.commit()
-            return True
+            return True, "Record Submitted Successfully."
         elif entry_type == "delivery":
             existing = session.query(models.DailyDeliveries).filter(
                 models.DailyDeliveries.date == data.get("date"),
                 models.DailyDeliveries.showroom_id == data.get("showroom")
             ).first()
             if existing:
-                return False 
+                return False, "Record already exists for this date and showroom."
             entry = models.DailyDeliveries(
                 date = data.get("date"),
                 showroom_id = data.get("showroom"),
@@ -165,12 +165,12 @@ def daily_reporting(data: dict, entry_type: str):
             session.add(entry)
             session.flush()
             session.commit()
-            return True
+            return True, "Record Submitted Successfully."
         else:
-            raise Exception("Not a Entry Type.")
+            return False, "Entry Type Not Found.\nShould be delivery/booking."
     except Exception as e:
         session.rollback()
-        print(e)
-        return False
+        print(str(e))
+        return False,str(e)# "Ask Tech Support To Resolve This issue."
     finally:
         session.close()
