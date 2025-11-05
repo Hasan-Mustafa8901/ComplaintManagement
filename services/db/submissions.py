@@ -106,7 +106,7 @@ def save_complaint(data: dict):
         complainee_showroom_id = query.get_showroom_id_by_name(session,d['complainee_showroom'],complainee_dealership_id)
         complaint = models.Complaint(
             complainant_dealership_id=complainant_dealership_id,   # lookup from Dealership by name
-            complainant_showroom_id=complainant_showroom_id,     # lookup from Showroom by name
+            complainant_showroom_id=complainant_showroom_id,       # lookup from Showroom by name
             complainee_dealership_id=complainee_dealership_id,
             complainee_showroom_id=complainee_showroom_id,
             customer_id=customer.customer_id,
@@ -126,50 +126,37 @@ def save_complaint(data: dict):
     
     except Exception as e:
         session.rollback()
-        import traceback      # Remove in Deployment
-        traceback.print_exc() #
-        return False,str(e)
+        return False, str(e)
     
     finally:
         session.close()
 
-def daily_reporting(data: dict,entry_type: str):
+def daily_reporting(data: dict, entry_type: str): 
     session = SessionLocal()
-    print(f"[daily_reporting]: {entry_type} outside try")
     try:
-        print(f"[daily_reporting]: inside try")
         if entry_type == "booking":
-            print(f"[daily_reporting]:  if inside{entry_type}")
             existing = session.query(models.DailyBooking).filter(
                 models.DailyBooking.date == data.get("date"),
-                models.DailyBooking.date == data.get("showroom")
+                models.DailyBooking.showroom_id == data.get("showroom")
             ).first()
-
             if existing:
-                print(f"[daily_reporting]: {entry_type} existing: {True if existing else False}")
                 return False
-            
             entry = models.DailyBooking(
                 date = data.get("date"),
                 showroom_id = data.get("showroom"),
                 number_bookings = data.get("bookings")
             )
             session.add(entry)
-            print(f"[daily_reporting]: adding the data")
-            # session.flush()
+            session.flush()
             session.commit()
-            print(f"[daily_reporting]: commiting the data")
             return True
-        
         elif entry_type == "delivery":
             existing = session.query(models.DailyDeliveries).filter(
                 models.DailyDeliveries.date == data.get("date"),
-                models.DailyDeliveries.date == data.get("showroom")
+                models.DailyDeliveries.showroom_id == data.get("showroom")
             ).first()
-
             if existing:
                 return False 
-            
             entry = models.DailyDeliveries(
                 date = data.get("date"),
                 showroom_id = data.get("showroom"),
@@ -181,7 +168,6 @@ def daily_reporting(data: dict,entry_type: str):
             return True
         else:
             raise Exception("Not a Entry Type.")
-    
     except Exception as e:
         session.rollback()
         print(e)

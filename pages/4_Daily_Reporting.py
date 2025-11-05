@@ -35,6 +35,8 @@ if st.session_state.get("authentication_status"):
     
     # --- Main Page --- 
     showroom = st.session_state["user_showroom_id"]
+    time_out: bool = False
+    
     # --- Daily Booking Enry Form ---
     with st.container(border=True,key="daily_booking"):
         cola, _ = st.columns([5,1])
@@ -46,10 +48,9 @@ if st.session_state.get("authentication_status"):
                     bookings = st.number_input("**Number of Bookings**", placeholder="Enter Number of Bookings",step=1,value=None)
                 with colcd:
                     st.markdown("<div style='height:27.5px'></div>",unsafe_allow_html=True)    
-                    if st.form_submit_button("Submit"):
+                    if st.form_submit_button("Submit",disabled = time_out):
                         showroom_id = st.session_state.get("user_showroom_id")
                         if showroom_id:
-                            print(f"[Daily Reporting]:{bookings}")
                             daily_report = {
                                 "date": yesterday,
                                 "showroom": showroom_id,
@@ -74,7 +75,7 @@ if st.session_state.get("authentication_status"):
                     deliveries = st.number_input("**Number of Delivery**", placeholder="Enter Number of Deliveries",step=1,value=None)
                 with colcd:
                     st.markdown("<div style='height:27.5px'></div>",unsafe_allow_html=True)    
-                    if st.form_submit_button("Submit"):
+                    if st.form_submit_button("Submit",disabled = time_out):
                         showroom_id = st.session_state.get("user_showroom_id")
                         if showroom_id:
                             daily_report = {
