@@ -88,9 +88,7 @@ if st.session_state["authentication_status"]:
             st.write(f"**Username** : {st.session_state['username']}")
             st.write(f"**Role** : {user_info['role']}")
 
-        # if st.button("Logout", use_container_width=True):
         authenticator.logout()
-            # st.rerun()
 
     # Render dashboards depending on role
     render_dashboard_for(user_info)

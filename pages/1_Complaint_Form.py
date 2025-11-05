@@ -15,10 +15,7 @@ init_auth_state()
 st.set_page_config(page_title="Form",page_icon=":material/article:",layout="wide")
 st.markdown("""
 <style>
-/* Remove extra space between custom header and Streamlit content */
-.block-container {
-    padding-top: 0.9rem !important;  /* reduce from default ~6rem */
-}
+.block-container { padding-top: 0.9rem !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -26,7 +23,7 @@ st.markdown("""
 render_header(username=st.session_state.get("name",""))
 
 if st.session_state.get("authentication_status"):
-    # Sidebar navigation
+    # Sidebar Navigation
     pages = {
         "Dealership Details": dealer_showroom_details.show,
         "Customer Details": customer_details.show,

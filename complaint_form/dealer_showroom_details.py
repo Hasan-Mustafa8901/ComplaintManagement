@@ -25,7 +25,7 @@ def show():
             complainant_dealer = query.get_dealership_name_by_showroom_id(complainant_showroom_id)
             complainant_dealership = st.selectbox("Dealership *",options=[complainant_dealer], disabled=True ,key = "complainant_dealership")
 
-            # # Complainant Showroom
+            # Complainant Showroom
             complainant_showroom=query.get_showroom_name_by_id(complainant_showroom_id)
             complainant_showroom = st.selectbox("Showroom *", options=[complainant_showroom],disabled=True, key = "complainant_showroom")
         else:
@@ -35,7 +35,6 @@ def show():
             # Complainant Showroom
             if complainant_dealership in dealership_names:
                 showrooms = query.get_showrooms_by_dealership(str(complainant_dealership))
-                # complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
                 complainant_showroom = st.selectbox("Showroom *",["Select Complainant Showroom"]+showrooms, key = "complainant_showroom")
             else:
                 complainant_showroom = st.selectbox("Showroom *", ["Select Complainant Showroom"], key = "complainant_showroom")

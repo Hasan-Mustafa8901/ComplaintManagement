@@ -1,5 +1,5 @@
 from datetime import datetime
-from .models import Dealership, Showroom, Complaint, Employee,DailyBooking 
+from .models import Dealership, Showroom, Complaint, Employee, DailyBooking, DailyDeliveries
 from .database import SessionLocal
 from sqlalchemy import func, cast, and_, or_, extract
 from sqlalchemy.orm import Session,joinedload,aliased
@@ -582,7 +582,7 @@ def submit_remarks(remark: str, code: str, submitted_by: str, complainee_name: s
     finally:
         session.close()
 
-def get_booking_summary_with_group_totals(start_date, end_date):
+def get_summary_with_group_totals(start_date, end_date,type: str):
     """
     Returns a static booking summary (Date x Showrooms) with dealership-wise total columns
     inserted immediately after each group of showrooms (e.g., BR-Total after BR-*).
@@ -601,26 +601,40 @@ def get_booking_summary_with_group_totals(start_date, end_date):
         showroom_names = [s for group in groups.values() for s in group]
 
         # --- Fetch data
-        rows = (
-            session.query(
-                DailyBooking.date,
-                Showroom.name.label("Showroom"),
-                DailyBooking.number_bookings.label("Bookings")
+        if type == "Bookings":
+            rows = (
+                session.query(
+                    DailyBooking.date,
+                    Showroom.name.label("Showroom"),
+                    DailyBooking.number_bookings.label(type)
+                )
+                .join(Showroom, Showroom.showroom_id == DailyBooking.showroom_id)
+                .filter(DailyBooking.date.between(start_date, end_date))
+                .order_by(DailyBooking.date)
+                .all()
             )
-            .join(Showroom, Showroom.showroom_id == DailyBooking.showroom_id)
-            .filter(DailyBooking.date.between(start_date, end_date))
-            .order_by(DailyBooking.date)
-            .all()
-        )
+        else:
+            rows = (
+                session.query(
+                    DailyDeliveries.date,
+                    Showroom.name.label("Showroom"),
+                    DailyDeliveries.number_deliveries.label(type)
+                )
+                .join(Showroom, Showroom.showroom_id == DailyDeliveries.showroom_id)
+                .filter(DailyDeliveries.date.between(start_date, end_date))
+                .order_by(DailyDeliveries.date)
+                .all()
+            )
+
 
         # --- Create pivot table if data exists
         if rows:
-            df = pd.DataFrame(rows, columns=["Date", "Showroom", "Bookings"])
+            df = pd.DataFrame(rows, columns=["Date", "Showroom", type])
             pivot_df = (
                 df.pivot_table(
                     index="Date",
                     columns="Showroom",
-                    values="Bookings",
+                    values=type,
                     aggfunc="sum",
                 )
                 .sort_index()

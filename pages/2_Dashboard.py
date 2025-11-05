@@ -1,10 +1,10 @@
 import plotly.graph_objects as go
 import streamlit as st
 from services.ui.header import render_header
-from services.report.bookings_report import booking_report_generator
+from services.report.bookings_report import booking_report_generator, delivery_report_generator
 from datetime import datetime, timedelta    
 from utils.session import init_auth_state
-from services.db.query import get_booking_summary_with_group_totals
+from services.db.query import get_summary_with_group_totals
 
 init_auth_state()
 
@@ -83,23 +83,23 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
 
     col_main.subheader("Booking Summary")
     
-    booking_rep_df = get_booking_summary_with_group_totals(start_date,end_date)
+    booking_report_df = get_summary_with_group_totals(start_date,end_date,type="Bookings")
 
-    booking_rep_df.reset_index(inplace=True)    
+    booking_report_df.reset_index(inplace=True)    
     
     fig = go.Figure(
         data=[go.Table(
             header=dict(
-                values=list(booking_rep_df.columns),
+                values=list(booking_report_df.columns),
                 align='center',
                 fill_color='#247fd4',
                 font=dict(color='white', size=18),
                 height=30 # reduce header height
             ),
             cells=dict(
-                values=[booking_rep_df[col] for col in booking_rep_df.columns],
+                values=[booking_report_df[col] for col in booking_report_df.columns],
                 align='center',
-                fill_color=[['#f8f9fa', '#e9ecef'] * (len(booking_rep_df)//2 + 1)],
+                fill_color=[['#f8f9fa', '#e9ecef'] * (len(booking_report_df)//2 + 1)],
                 font=dict(color='black', size=16),
                 height=30
             )
@@ -109,15 +109,15 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
     # Remove extra space around the table
     fig.update_layout(
         margin=dict(l=0, r=0, t=0, b=0),
-        height=150 + len(booking_rep_df) * 30,
+        height=150 + len(booking_report_df) * 30,
     ) 
 
     # Display in Streamlit
     st.plotly_chart(fig, use_container_width=True)
     
     # ---- Download Excel ---- 
-    if not booking_rep_df.empty:
-        buffer, file_name = booking_report_generator(booking_rep_df, start_date, end_date)
+    if not booking_report_df.empty:
+        buffer, file_name = booking_report_generator(booking_report_df, start_date, end_date)
         st.download_button(
             label="📥 Download Booking Report",
             data=buffer,
@@ -126,6 +126,55 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         )
     else:
         st.info("No data available for the selected range.")
+    
+    st.subheader("Delivery Summary")
+    delivery_report_df =  get_summary_with_group_totals(start_date,end_date,type="Deliveries")
+
+    delivery_report_df.reset_index(inplace=True) 
+
+    fig = go.Figure(
+        data=[go.Table(
+            header=dict(
+                values=list(delivery_report_df.columns),
+                align='center',
+                fill_color='#247fd4',
+                font=dict(color='white', size=18),
+                height=30 # reduce header height
+            ),
+            cells=dict(
+                values=[delivery_report_df[col] for col in delivery_report_df.columns],
+                align='center',
+                fill_color=[['#f8f9fa', '#e9ecef'] * (len(delivery_report_df)//2 + 1)],
+                font=dict(color='black', size=16),
+                height=30
+            )
+        )]
+    )
+
+    # Remove extra space around the table
+    fig.update_layout(
+        margin=dict(l=0, r=0, t=0, b=0),
+        height=150 + len(delivery_report_df) * 30,
+    ) 
+
+    # Display in Streamlit
+    st.plotly_chart(fig, use_container_width=True,key="delivery_report")
+
+    # ---- Download Excel ---- 
+    if not booking_report_df.empty:
+        buffer, file_name = delivery_report_generator(delivery_report_df, start_date, end_date)
+        st.download_button(
+            label="📥 Download Delivery Report",
+            data=buffer,
+            file_name=file_name,
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key="delivery_download"
+        )
+    else:
+        st.info("No data available for the selected range.")
+
+
+
 
 
         
