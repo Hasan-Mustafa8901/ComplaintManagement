@@ -50,6 +50,7 @@ if st.session_state.get("authentication_status"):
                     st.markdown("<div style='height:27.5px'></div>",unsafe_allow_html=True)    
                     if st.form_submit_button("Submit",disabled = time_out):
                         showroom_id = st.session_state.get("user_showroom_id")
+                        st.write(showroom_id)
                         if showroom_id:
                             daily_report = {
                                 "date": yesterday,
@@ -77,6 +78,7 @@ if st.session_state.get("authentication_status"):
                     st.markdown("<div style='height:27.5px'></div>",unsafe_allow_html=True)    
                     if st.form_submit_button("Submit",disabled = time_out):
                         showroom_id = st.session_state.get("user_showroom_id")
+                        st.write(showroom_id)
                         if showroom_id:
                             daily_report = {
                                 "date": yesterday,
