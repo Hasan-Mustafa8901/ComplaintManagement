@@ -10,6 +10,8 @@ dealerships = {
 
 employees = [
     {"username":"admin","password":"Admin@123","name":"Admin","role":Role.ADMIN,"showroom_id":None},
+    {"username":"shambhavi","password":"Shambhavi@123","name":"Shambhavi Shukla","role":Role.ADMIN,"showroom_id":None},
+    {"username":"rishabh","password":"Rishabh@123","name":"Rishabh Srivastava","role":Role.ADMIN,"showroom_id":None},
     {"username":"hasan","password":"Hasan@123","name":"Hasan Mustafa","role":Role.USER,"showroom_id":None},
     {"username":"brgnr","password":"user@123","name":"BR-GNR","role":Role.USER,"showroom_id":1},
     {"username":"brmhn","password":"user@123","name":"BR-SHN","role":Role.USER,"showroom_id":2},
