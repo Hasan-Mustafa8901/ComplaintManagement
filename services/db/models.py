@@ -266,7 +266,7 @@ class DailyDeliveries(Base):
     number_deliveries = Column(Integer,nullable=False) 
 
     # Each(date, showroom_id) pair is unique.
-    __table_args__ = (UniqueConstraint("date","showroom_id",name="uq_date_showroom"),)
+    __table_args__ = (UniqueConstraint("date","showroom_id",name="uniq_date_showroom"),)
 
     showroom = relationship("Showroom",back_populates="daily_deliveries")
     def __repr__(self):

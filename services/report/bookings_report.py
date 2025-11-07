@@ -8,7 +8,6 @@ def booking_report_generator(df: pd.DataFrame, start_date, end_date):
     """
     Generate a formatted Excel booking report and return as BytesIO for Streamlit download.
     """
-
     # --- File Name ---
     if start_date == end_date:
         date = f"{start_date.strftime("%d-%m-%Y")}"

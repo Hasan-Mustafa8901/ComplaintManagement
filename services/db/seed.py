@@ -14,7 +14,7 @@ employees = [
     {"username":"rishabh","password":"Rishabh@123","name":"Rishabh Srivastava","role":Role.ADMIN,"showroom_id":None},
     {"username":"hasan","password":"Hasan@123","name":"Hasan Mustafa","role":Role.USER,"showroom_id":None},
     {"username":"brgnr","password":"user@123","name":"BR-GNR","role":Role.USER,"showroom_id":1},
-    {"username":"brmhn","password":"user@123","name":"BR-SHN","role":Role.USER,"showroom_id":2},
+    {"username":"brmhn","password":"user@123","name":"BR-MHN","role":Role.USER,"showroom_id":2},
     {"username":"brshn","password":"user@123","name":"BR-SHN","role":Role.USER,"showroom_id":3},
     {"username":"jsvgmt","password":"user@123","name":"JSV-GMT","role":Role.USER,"showroom_id":4},
     {"username":"jsvrr","password":"user@123","name":"JSV-RR","role":Role.USER,"showroom_id":5},

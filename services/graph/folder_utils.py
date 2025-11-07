@@ -16,12 +16,35 @@ def get_my_drive_id(user_id: int) -> str:
     """Return the driveId of the signed-in (service) account."""
     token = get_access_token(user_id)
     headers = {"Authorization": f"Bearer {token}"}
-    resp = requests.get(f"{GRAPH_ROOT}/me/drive", headers=headers)
+    resp = requests.get(f"{GRAPH_ROOT}/me/drive/sharedWithMe", headers=headers)
     if resp.status_code != 200:
         raise Exception(f"Failed to get my drive id: {resp.text}")
     return resp.json()["id"]
-    # return "45f31c20aceb876d"
 
+def get_shared_drive_items(user_id: int):
+    """Return a list of drive items (folders/files) shared with user."""
+    token = get_access_token(user_id)
+    headers = {"Authorization":f"Bearer {token}"}
+
+    response = requests.get(f"{GRAPH_ROOT}/me/drive/sharedWithMe", headers=headers)
+    if response.status_code != 200:
+        raise Exception(f"Failed to get shared items: {response.text}")
+    
+    data = response.json.get("value",[])
+    shared_folders = []
+
+    for item in data:
+        remote = item.get("remoteItem",{})
+        parent = item.get("parentReference",{})
+        if "folder" in remote:
+            shared_folders.append({
+                "name": item["name"],
+                "driveId":parent.get("driveId"),
+                "itemId":parent.get("id"),
+                "webUrl" : remote.get("webUrl"),
+            })
+        return shared_folders
+    
 def list_folder_items(
     drive_id: str,
     user_id: int,
@@ -170,3 +193,6 @@ def get_all_other_showroom_files(
                 continue
 
     return result
+
+if __name__ == "__main__":
+    get_shared_drive_items(1)

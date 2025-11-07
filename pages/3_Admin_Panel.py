@@ -6,6 +6,7 @@ from services.db.models import Role
 from services.db.database import SessionLocal
 from services.db import models
 from services.ui.header import render_header
+from services.ui.dashboards import render_complaint_form
 from utils.authentication import hash_password
 from services.graph.folder_utils import get_my_drive_id
 from services.graph.file_handler import append_row
@@ -199,6 +200,19 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
                         st.success("Successfully Written to Excel.")
                 except Exception as e:
                     st.error(f"Error: {e}",icon="❌")
+    
+    col_code, col_review = st.columns([1,4])
+    with col_code:
+        # options = [] if complaint_codes is None else complaint_codes.tolist()
+        selected_code = st.selectbox("Select Complaint ID", selected_codes, key="complaint-code")
+    
+    with col_review:
+        st.markdown("<div style='height:28px;'></div>",unsafe_allow_html=True)
+        with st.container(border=True):
+            if selected_code:
+                render_complaint_form([selected_code])
+            else:
+                st.info("No Complaints Selected")
                 
 # --------------------------------------
 #             Pagination
