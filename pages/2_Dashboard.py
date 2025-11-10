@@ -1,12 +1,33 @@
-import plotly.graph_objects as go
 import streamlit as st
 from services.ui.header import render_header
 from services.report.bookings_report import booking_report_generator, delivery_report_generator
-from datetime import datetime, timedelta    
+from datetime import datetime, timedelta
+from services.ui.table import make_table 
 from utils.session import init_auth_state
 from services.db.query import get_summary_with_group_totals
 
 init_auth_state()
+
+def subset_df(df,option: str):
+    cols: list[str] = df.columns
+    if option == "dealers":
+        col = ["index"]+[col for col in cols if col.endswith("Total")]
+        print(col)
+        df = df[col]
+        df["Total"] = df[col].sum(axis=1,numeric_only=True)
+        return df
+    elif option == "BR":
+        col = ["index"]+[col for col in cols if col.startswith(option)]
+        df = df[col]
+        return df
+    elif option == "SAS":
+        col = ["index"]+[col for col in cols if col.startswith(option)]
+        df = df[col]
+        return df
+    elif option == "JSV":
+        col = ["index"]+[col for col in cols if col.startswith(option)]
+        df = df[col]
+        return df
 
 st.set_page_config(page_title="Dashboard", page_icon=":material/analytics:",layout="wide")
 # --- Header ---
@@ -80,41 +101,40 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
                 st.write(f"📆 Showing data from **{start_date.strftime("%d/%m/%Y")}**")
             else:
                 st.write(f"📆 Showing data from **{start_date.strftime("%d/%m/%Y")}** to **{end_date.strftime("%d/%m/%Y")}**")
-
+    # --------------- Main Page Content -------------------
     col_main.subheader("Booking Summary")
     
     booking_report_df = get_summary_with_group_totals(start_date,end_date,type="Bookings")
 
-    booking_report_df.reset_index(inplace=True)    
-    
-    fig = go.Figure(
-        data=[go.Table(
-            header=dict(
-                values=list(booking_report_df.columns),
-                align='center',
-                fill_color='#247fd4',
-                font=dict(color='white', size=18),
-                height=30 # reduce header height
-            ),
-            cells=dict(
-                values=[booking_report_df[col] for col in booking_report_df.columns],
-                align='center',
-                fill_color=[['#f8f9fa', '#e9ecef'] * (len(booking_report_df)//2 + 1)],
-                font=dict(color='black', size=16),
-                height=30
-            )
-        )]
-    )
-
-    # Remove extra space around the table
-    fig.update_layout(
-        margin=dict(l=0, r=0, t=0, b=0),
-        height=150 + len(booking_report_df) * 30,
-    ) 
+    booking_report_df.reset_index(inplace=True) 
+    fig = make_table(booking_report_df,"b",start_date,end_date)
 
     # Display in Streamlit
-    st.plotly_chart(fig, use_container_width=True)
-    
+    st.plotly_chart(fig, use_container_width=True,key="main")
+
+    col_a, col_b = st.columns(2)
+    with col_a: 
+        # Only Dealer totals
+        dealer_df = subset_df(booking_report_df,"dealers")
+        fig_dealer = make_table(dealer_df,"b",start_date,end_date)
+        st.plotly_chart(fig_dealer, use_container_width=True,key="dealers")
+
+        # Only JSV
+        jsv_df = subset_df(booking_report_df,"JSV")
+        fig_jsv = make_table(jsv_df,"b",start_date,end_date)
+        st.plotly_chart(fig_jsv, use_container_width=True,key="jsv")
+
+    with col_b:
+        # Only BR
+        br_df = subset_df(booking_report_df,"BR")
+        fig_br = make_table(br_df,"b",start_date,end_date)
+        st.plotly_chart(fig_br, use_container_width=True,key="br")
+
+        # Only SAS
+        sas_df = subset_df(booking_report_df,"SAS")
+        fig_sas = make_table(sas_df,"b",start_date,end_date)
+        st.plotly_chart(fig_sas, use_container_width=True,key="sas")
+
     # ---- Download Excel ---- 
     if not booking_report_df.empty:
         buffer, file_name = booking_report_generator(booking_report_df, start_date, end_date)
@@ -132,36 +152,37 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
 
     delivery_report_df.reset_index(inplace=True) 
 
-    fig = go.Figure(
-        data=[go.Table(
-            header=dict(
-                values=list(delivery_report_df.columns),
-                align='center',
-                fill_color='#247fd4',
-                font=dict(color='white', size=18),
-                height=30 # reduce header height
-            ),
-            cells=dict(
-                values=[delivery_report_df[col] for col in delivery_report_df.columns],
-                align='center',
-                fill_color=[['#f8f9fa', '#e9ecef'] * (len(delivery_report_df)//2 + 1)],
-                font=dict(color='black', size=16),
-                height=30
-            )
-        )]
-    )
-
-    # Remove extra space around the table
-    fig.update_layout(
-        margin=dict(l=0, r=0, t=0, b=0),
-        height=150 + len(delivery_report_df) * 30,
-    ) 
+    fig=make_table(delivery_report_df,"d",start_date,end_date)
 
     # Display in Streamlit
     st.plotly_chart(fig, use_container_width=True,key="delivery_report")
 
+    col_a, col_b = st.columns(2)
+    with col_a: 
+        # Only Dealer totals
+        dealer_df_delivery = subset_df(delivery_report_df,"dealers")
+        fig_dealer_delivery = make_table(dealer_df_delivery,"d",start_date,end_date)
+        st.plotly_chart(fig_dealer_delivery, use_container_width=True,key="dealers_d")
+
+        # Only JSV
+        jsv_df_delivery = subset_df(delivery_report_df,"JSV")
+        fig_jsv_delivery = make_table(jsv_df_delivery,"d",start_date,end_date)
+        st.plotly_chart(fig_jsv_delivery, use_container_width=True,key="jsv_d")
+
+    with col_b:
+        # Only BR
+        br_df_delivery = subset_df(delivery_report_df,"BR")
+        fig_br_delivery = make_table(br_df_delivery,"d",start_date,end_date)
+        st.plotly_chart(fig_br_delivery, use_container_width=True,key="br_d")
+
+        # Only SAS
+        sas_df_delivery = subset_df(delivery_report_df,"SAS")
+        fig_sas_delivery = make_table(sas_df_delivery,"d",start_date,end_date)
+        st.plotly_chart(fig_sas_delivery, use_container_width=True,key="sas_d")
+
+
     # ---- Download Excel ---- 
-    if not booking_report_df.empty:
+    if not delivery_report_df.empty:
         buffer, file_name = delivery_report_generator(delivery_report_df, start_date, end_date)
         st.download_button(
             label="📥 Download Delivery Report",
@@ -173,12 +194,7 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
     else:
         st.info("No data available for the selected range.")
 
-
-
-
-
-        
 elif st.session_state.get("authentication_status") is False:
     st.error("You need to authenticate with correct credentials",icon="❌")
 elif st.session_state.get("authentication_status") is None:
-    st.warning("You need to authenticate",icon="🔒")
+    st.warning("You need to authenticate",icon="🔒") 

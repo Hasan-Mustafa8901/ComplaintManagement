@@ -625,8 +625,6 @@ def get_summary_with_group_totals(start_date, end_date,type: str):
                 .order_by(DailyDeliveries.date)
                 .all()
             )
-
-
         # --- Create pivot table if data exists
         if rows:
             df = pd.DataFrame(rows, columns=["Date", "Showroom", type])
@@ -669,8 +667,7 @@ def get_summary_with_group_totals(start_date, end_date,type: str):
         pivot_df = pd.concat([pivot_df, total_row.to_frame().T])
 
         # Replace 0s with None for visual clarity
-        pivot_df = pivot_df.where(pivot_df != 0, None)
-
+        # pivot_df = pivot_df.where(pivot_df != 0, None)
         return pivot_df
 
     finally:
