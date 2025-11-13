@@ -22,6 +22,7 @@ init_auth_state()
 st.set_page_config(page_title="Daily Reporting", page_icon=":material/today:",layout="wide")
 today = datetime.today().date().strftime("%d-%m-%Y")
 today_obj = datetime.strptime(today,"%d-%m-%Y").date()
+yesterday = today_obj - timedelta(days=1)
 tomorrow = today_obj + timedelta(days=1) 
 
 # --- Header ---
@@ -40,7 +41,7 @@ if st.session_state.get("authentication_status"):
     colheader.header(":material/today: Daily Reporting")
     date = coldate.date_input(label="**Select Date**",
                        label_visibility="visible",
-                       max_value=today_obj,
+                       max_value=yesterday,
                        format="DD-MM-YYYY")
 
 
