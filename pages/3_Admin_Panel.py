@@ -355,34 +355,61 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         with col1:
             new_name = st.text_input("Full Name", key="new_name")
             new_username = st.text_input("Username", key="new_username")
-            new_showroom = st.selectbox("Showroom", options=list(showroom_options.keys()), key="new_showroom")
+
+            # Showroom selectbox (only enabled for non-admin roles)
+            # Placeholder default value
+            new_showroom = st.selectbox(
+                "Showroom",
+                options=["Select Showroom"] + list(showroom_options.keys()),
+                key="new_showroom"
+            )
+
         with col2:
-            new_role = st.selectbox("Role", options=[r.value for r in models.Role], key="new_role")
+            new_role = st.selectbox(
+                "Role",
+                options=[r.value for r in models.Role],
+                key="new_role"
+            )
             new_password = st.text_input("Password", type="password", key="new_password")
 
         submitted = st.form_submit_button("➕ Create Employee")
 
         if submitted:
             if not new_name or not new_username or not new_password:
-                st.error("❌ Name, Username and Password are required.")
+                st.error("❌ Name, Username, and Password are required.")
             else:
                 # Check if username already exists
                 existing = session.query(models.Employee).filter_by(username=new_username).first()
                 if existing:
                     st.error(f"⚠️ Username '{new_username}' already exists.")
                 else:
+                    # Handle Admin role → no showroom assignment
+                    if new_role == models.Role.ADMIN.value:
+                        showroom_id = None
+                    else:
+                        if new_showroom == "Select Showroom": # type:ignore
+                            st.error("⚠️ Please select a showroom for non-admin employees.")
+                            st.stop()
+                        showroom_id = showroom_options[new_showroom] # type:ignore
+
+                    # Create the employee record
                     new_emp = models.Employee(
                         name=new_name,
                         username=new_username,
                         role=models.Role(new_role),
                         password_hash=hash_password(new_password),
-                        showroom_id=showroom_options[new_showroom]  # ✅ link to showroom
+                        showroom_id=showroom_id,
                     )
                     session.add(new_emp)
                     session.commit()
-                    st.success(f"✅ Employee '{new_name}' created successfully in {new_showroom} as {new_role}.")
+
+                    st.success(
+                        f"✅ Employee '{new_name}' created successfully "
+                        f"{'as Admin' if new_role == models.Role.ADMIN.value else f'in {new_showroom} as {new_role}'}."
+                    )
                     time.sleep(2)
-                    st.rerun()  # refresh table above
+                    st.rerun()
+
     session.close()
 
 elif st.session_state["authentication_status"] and st.session_state.get("role") != Role.ADMIN:

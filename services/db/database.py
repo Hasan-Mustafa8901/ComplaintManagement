@@ -3,16 +3,17 @@ from sqlalchemy.orm import sessionmaker
 from .models import Base
 import streamlit as st
 
-# # For Deployment
-DATABASE_URL = st.secrets["database"]["url"]
+# # # For Deployment
+DATABASE_URL = st.secrets["database"]["prod_url"]
 
 engine = create_engine(DATABASE_URL,pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False,autoflush=False, bind = engine)
 
-# # For development
+# For development
 # DATABASE_URL = 'sqlite:///complaints.db'
 # engine = create_engine(DATABASE_URL,
-#                        connect_args={"check_same_thread":False})
+#                     connect_args={"check_same_thread":False})
+
 # SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind = engine)
 
 def init_db():

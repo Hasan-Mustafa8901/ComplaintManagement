@@ -5,7 +5,7 @@ from sqlalchemy import (
 import enum
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
-from datetime import date
+from datetime import datetime, date
 
 Base = declarative_base()
 

@@ -114,7 +114,7 @@ def render_admin_dashboard():
                  metrics["total"],
                  border=True,
                  help="Total Complaints Raised This Month")
-    col02.metric("**Escalted**",
+    col02.metric("**Escalated**",
                  metrics["escalated"],
                  border=True)
     col03.metric("**Resolved**",
@@ -302,6 +302,7 @@ def render_complaint_form(selected_code: list[str]):
             </div>
             <div class="secondCol">
                 <p><b>Remarks by Audit Assistant at Complainant:</b> {complaint_data.get('Remarks by AA at Complainant','')}</p>   
-                <p><b>Date of Complaint:</b> {date_of_complaint}</p>   
+                <p><b>Date of Complaint:</b> {date_of_complaint}</p>
+            </div>   
     </div>
     """, unsafe_allow_html=True)
