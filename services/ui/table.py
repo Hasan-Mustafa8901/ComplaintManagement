@@ -1,6 +1,6 @@
 import plotly.graph_objects as go
-from datetime import datetime
-def make_table(df,type: str, start_date: datetime, end_date: datetime) -> go.Figure:
+from datetime import date
+def make_table(df,type: str, start_date: date | None, end_date: date | None) -> go.Figure:
     fig = go.Figure(
         data=[go.Table(
             header=dict(
@@ -23,11 +23,11 @@ def make_table(df,type: str, start_date: datetime, end_date: datetime) -> go.Fig
         title = "Booking Report"
     else:
         title = "Delivery Report"
-
-    if start_date == end_date:
-        title = title + f" - {start_date.strftime("%d-%m-%Y")}"
-    else:
-        title = title + f" - {start_date.strftime("%d-%m-%Y")} to {end_date.strftime("%d-%m-%Y")}"
+    if start_date and end_date:
+        if start_date == end_date:
+            title = title + f" - {start_date.strftime("%d-%m-%Y")}"
+        else:
+            title = title + f" - {start_date.strftime("%d-%m-%Y")} to {end_date.strftime("%d-%m-%Y")}"
 
     # Remove extra space around the table
     fig.update_layout(

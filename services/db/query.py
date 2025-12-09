@@ -1,11 +1,11 @@
-from datetime import datetime
 from .models import Dealership, Showroom, Complaint, Employee, DailyBooking, DailyDeliveries
 from .database import SessionLocal
 from sqlalchemy import func, cast, and_, or_, extract
 from sqlalchemy.orm import Session,joinedload,aliased
-from datetime import datetime,date
+from datetime import date
 from . import models
 from typing import cast
+from utils.local_time import ist_now, ist_today
 import pandas as pd
 
 def get_all_dealerships():
@@ -71,7 +71,7 @@ def get_showroom_name_by_id(showroom_id: int):
 
 def generate_complaint_code(session: Session, complaint: Complaint):
     """Generate complaint code in format: MM/Complainant/Complainee/S.No."""
-    month = int(datetime.now().strftime("%m"))
+    month = int(ist_now().strftime("%m"))
 
     # --- Complainant showroom ---
     complainant_showroom = None
@@ -286,7 +286,7 @@ def complaint_metrics_for_showroom(showroom_name: str):
             }
 
         sid = showroom.showroom_id
-        today = date.today()
+        today = ist_today()
         start_of_month = date(today.year, today.month, 1)
         # compute start of next month
         if today.month == 12:
@@ -362,7 +362,7 @@ def complaint_metrics_for_showroom(showroom_name: str):
 def get_complaints_per_status():
     """Returns the number of complaints, total and at each status."""
     session:Session = SessionLocal()
-    today = date.today()
+    today = ist_today()
     current_year, current_month = today.year, today.month
     
     try:
@@ -440,7 +440,7 @@ def fetch_user_credentials():
 def number_of_complaints_per_aa():
     """Returns the number of complaints filed by each user (unique by user_id) for the current month."""
     session: Session = SessionLocal()
-    today = date.today()
+    today = ist_today()
     current_year, current_month = today.year, today.month
 
     try:
@@ -550,7 +550,7 @@ def submit_remarks(remark: str, code: str, submitted_by: str, complainee_name: s
         return False
 
     session = SessionLocal()
-    now = datetime.now().strftime("%#d %b %I:%M %p")
+    now = ist_now().strftime("%#d %b %I:%M %p")
     try:
         complaint = session.query(Complaint).filter(
             Complaint.complaint_code == code
@@ -640,7 +640,7 @@ def get_summary_with_group_totals(start_date, end_date,type: str):
             )
         else:
             # --- No data: show current date with None values
-            pivot_df = pd.DataFrame(None, index=[pd.to_datetime(date.today())], columns=showroom_names)
+            pivot_df = pd.DataFrame(None, index=[pd.to_datetime(ist_today())], columns=showroom_names)
             pivot_df.index.name = "Date"
 
         # --- Add group total columns

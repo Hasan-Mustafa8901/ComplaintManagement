@@ -2,6 +2,7 @@ import streamlit as st
 from services.ui.header import render_header
 from services.report.bookings_report import booking_report_generator, delivery_report_generator
 from datetime import datetime, timedelta
+from utils.local_time import ist_today
 from services.ui.table import make_table 
 from utils.session import init_auth_state
 from services.db.query import get_summary_with_group_totals
@@ -42,7 +43,7 @@ st.markdown("""
 
 if st.session_state.get("authentication_status") and st.session_state.get("role") ==  "admin":
 
-    today = datetime.today().date()
+    today = ist_today()
     yesterday = today - timedelta(days=1)
 
     # ---- Heading ----
@@ -63,7 +64,11 @@ if st.session_state.get("authentication_status") and st.session_state.get("role"
         # Step 1: Your own clean filter options
         filter_option = st.selectbox(
             "Select Time Range",
-            [f"Today ({today.strftime("%d-%m-%Y")})",f"Yesterday ({yesterday.strftime("%d-%m-%Y")})", "Last 7 Days", "Last 15 Days", "Custom Range"]
+            [f"Today ({today.strftime("%d-%m-%Y")})",
+             f"Yesterday ({yesterday.strftime("%d-%m-%Y")})",
+             "Last 7 Days",
+             "Last 15 Days",
+             "Custom Range"]
         )
 
         # Step 2: Determine date range

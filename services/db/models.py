@@ -5,7 +5,7 @@ from sqlalchemy import (
 import enum
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
-from datetime import datetime, date
+from utils.local_time import ist_today
 
 Base = declarative_base()
 
@@ -295,7 +295,7 @@ class Complaint(Base):
     # Employee who raised the complaint
     raised_by = Column(Integer,ForeignKey("employees.employee_id"),nullable=False)
     # Date of Raising system generated
-    raised_at = Column(Date,default=date.today(),nullable=False)
+    raised_at = Column(Date,default=ist_today(),nullable=False)
     # Date of Raising manually entered
     date_of_complaint = Column(Date,nullable=False)
 

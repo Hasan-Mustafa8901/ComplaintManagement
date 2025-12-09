@@ -19,7 +19,7 @@ def ist_today():
 
     format: dd-mm-yyyy.
 
-    dtype: str.
+    dtype: .
     """
     return ist_now().date()
 
@@ -55,9 +55,9 @@ def ist_time(format: str = "%I:%M %p") -> str:
     
 
 
-print(f"{ist_now()},{type(ist_now())=}")
-print(f"{ist_today()},{type(ist_today())=}")
-print(f"{ist_d_m_y()},{type(ist_d_m_y())=}")
-print(f"{ist_time()},{type(ist_time())=}")
-print(f"{ist_time_()},{type(ist_time_())=}")
-print(f"{ist_time("%H:%M")},{type(ist_time())=}")
+# print(f"{ist_now()},{type(ist_now())=}")
+# print(f"{ist_today()},{type(ist_today())=}")
+# print(f"{ist_d_m_y()},{type(ist_d_m_y())=}")
+# print(f"{ist_time()},{type(ist_time())=}")
+# print(f"{ist_time_()},{type(ist_time_())=}")
+# print(f"{ist_time("%H:%M")},{type(ist_time())=}")
