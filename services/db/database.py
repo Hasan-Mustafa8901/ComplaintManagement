@@ -4,7 +4,7 @@ from .models import Base
 import streamlit as st
 
 # # For Deployment
-DATABASE_URL = st.secrets["database"]["prod_url"]
+DATABASE_URL = st.secrets["database"]["url"]
 
 engine = create_engine(DATABASE_URL,pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False,autoflush=False, bind = engine)
