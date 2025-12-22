@@ -11,9 +11,12 @@ click==8.2.1
 colorama==0.4.6
 cryptography==45.0.6
 darkdetect==0.8.0
+defusedxml==0.7.1
 et_xmlfile==2.0.0
 extra-streamlit-components==0.1.81
 Faker==37.6.0
+fonttools==4.61.0
+fpdf2==2.8.5
 gitdb==4.0.12
 GitPython==3.1.45
 greenlet==3.2.4
@@ -48,6 +51,7 @@ smmap==5.0.2
 SQLAlchemy==2.0.43
 streamlit==1.48.1
 streamlit-authenticator==0.4.2
+streamlit-js-eval==0.1.7
 tenacity==9.1.2
 toml==0.10.2
 tornado==6.5.2
@@ -55,3 +59,4 @@ typing_extensions==4.14.1
 tzdata==2025.2
 urllib3==2.5.0
 watchdog==6.0.0
+websockets==15.0.1
