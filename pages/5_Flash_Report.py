@@ -122,7 +122,7 @@ if st.session_state.get("authentication_status"):
     report_gen = st.container(border=True)
 
     with report_gen:
-        st.image(r"assets\letter_head.png",use_container_width=True)
+        st.image(r"assets/letter_head.png",use_container_width=True)
         st.markdown(
             '''
             <div style="text-align: center;font-weight: bold;">
