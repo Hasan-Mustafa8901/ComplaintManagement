@@ -7,6 +7,7 @@ from datetime import datetime,date
 from . import models
 from typing import cast
 import pandas as pd
+from streamlit import cache_data
 
 def get_all_dealerships():
     session = SessionLocal()
@@ -177,6 +178,49 @@ def query_complaints(filters=None, offset=0, limit=50):
     rows = q.order_by(models.Complaint.raised_at).offset(offset).limit(limit).all()
     return rows, total
 
+def get_all_complaints_admin():
+    session: Session = SessionLocal()
+
+    Complainant = aliased(models.Showroom)
+    Complainee = aliased(models.Showroom)
+
+    try:
+        q = (
+            session.query(
+                models.Complaint.complaint_code.label("Complaint ID"),
+                Complainant.name.label("Complainant"),
+                models.Customer.customer_name.label("Customer Name"),
+                models.Customer.contact_number.label("Customer Number"),
+                models.Customer.address.label("Address"),
+                models.Customer.city.label("City"),
+                models.Customer.pin_code.label("Pin"),
+                models.Complaint.status.label("Status"),
+            )
+            .select_from(models.Complaint)
+            .outerjoin(
+                Complainant,
+                models.Complaint.complainant_showroom_id == Complainant.showroom_id
+            )
+            .outerjoin(
+                Complainee,
+                models.Complaint.complainee_showroom_id == Complainee.showroom_id
+            )
+            .join(
+                models.Customer,
+                models.Complaint.customer_id == models.Customer.customer_id
+            )
+            .outerjoin(
+                models.Booking,
+                models.Complaint.booking_id == models.Booking.booking_id
+            )
+            .order_by(models.Complaint.complaint_code)
+        )
+
+        return q.all()
+
+    finally:
+        session.close()
+
 def get_entire_complaint_data(complaint_code: list[str]):
     ''''''
     session: Session = SessionLocal()
@@ -209,7 +253,7 @@ def get_entire_complaint_data(complaint_code: list[str]):
                 "Complainant Dealer":complaint.complainant_dealership_rel.name if complaint.complainant_dealership_rel else None,
                 "Complainant Showroom":complaint.complainant_showroom_rel.name if complaint.complainant_showroom_rel else None,
                 "Stationed AA at Complainant": complaint.filed_by_employee.name if complaint.filed_by_employee else None,
-                # Customer Details
+                # Customer Details 
                 "Customer Name" : complaint.customer.customer_name if complaint.customer else None,
                 "Relative Name" : complaint.customer.relative_name if complaint.customer else None,
                 "Contact Number" : complaint.customer.contact_number if complaint.customer else None,
@@ -248,14 +292,17 @@ def get_entire_complaint_data(complaint_code: list[str]):
                 # Remarks Details
                 "Remarks by Complainant": complaint.remark.remarks_complainant if complaint.remark else None,
                 "Remarks by AA at Complainant": complaint.remark.remarks_complainant_aa if complaint.remark else None,
+                "Remarks by Complainee":getattr(complaint,"remark_complainee_aa",None),
                 # Complainee Deatails
                 "Complainee Dealership":complaint.complainee_dealership_rel.name if complaint.complainee_dealership_rel else None,
                 "Complainee Showroom":complaint.complainee_showroom_rel.name if complaint.complainee_showroom_rel else None,
                 "AA at Complainee":complaint.remark.aa_complainee if complaint.remark else None,
                 # Final Conclusion
-                "Final Conclusion by us":complaint.remark_admin if complaint.remark_admin is None else None
+                "Final Conclusion by us":complaint.remark_admin #if complaint.remark_admin is not None else None
             })
         return results
+    except Exception as e:
+        print("Error: ", str(e))
     finally:
         session.close()
 
@@ -464,7 +511,7 @@ def number_of_complaints_per_aa():
 # ---------------------------
 # Complaints Against Showroom
 # ---------------------------
-
+@cache_data
 def get_complaints_against(showroom_name: str):
     """
     Complaints where `showroom_name` is the complainee (explicit) OR
