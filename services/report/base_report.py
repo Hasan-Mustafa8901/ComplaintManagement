@@ -1,6 +1,11 @@
 # reports/base_report.py
 from fpdf import FPDF
 from datetime import datetime
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+ASSET_DIR = BASE_DIR / "assets"
+LETTER_HEAD = ASSET_DIR / "letter_head.png"
 
 class BaseReport(FPDF):
     def __init__(self,) -> None:
@@ -13,7 +18,7 @@ class BaseReport(FPDF):
         self.set_auto_page_break(auto=False, margin=20)
 
     def header(self):
-        self.image(r"asset/letter_head.png",
+        self.image(str(LETTER_HEAD),
                    x=15, y=10, w=180)
         self.ln(30)
         self.set_font("Times", "BU", 14)
