@@ -3,7 +3,7 @@ from fpdf import FPDF
 from datetime import datetime
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 ASSET_DIR = BASE_DIR / "assets"
 LETTER_HEAD = ASSET_DIR / "letter_head.png"
 
@@ -18,6 +18,8 @@ class BaseReport(FPDF):
         self.set_auto_page_break(auto=False, margin=20)
 
     def header(self):
+        if not LETTER_HEAD.exists():
+            raise FileNotFoundError(f"Letterhead not Found: {LETTER_HEAD}")
         self.image(str(LETTER_HEAD),
                    x=15, y=10, w=180)
         self.ln(30)
