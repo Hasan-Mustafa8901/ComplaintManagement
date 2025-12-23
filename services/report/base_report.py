@@ -13,7 +13,7 @@ class BaseReport(FPDF):
         self.set_auto_page_break(auto=False, margin=20)
 
     def header(self):
-        self.image(r"C:\Users\hasan\DataScience\Work\report_automation_and_document_assembler\asset\letter_head.png",
+        self.image(r"asset\letter_head.png",
                    x=15, y=10, w=180)
         self.ln(30)
         self.set_font("Times", "BU", 14)
