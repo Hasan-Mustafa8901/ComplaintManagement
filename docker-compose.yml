@@ -1,0 +1,40 @@
+services:
+  # Streamlit Application (connecting to external PostgreSQL on VPS)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: complaint_app
+    environment:
+      STREAMLIT_SERVER_PORT: 8501
+      STREAMLIT_LOGGER_LEVEL: info
+      DEBUG: ${DEBUG:-False}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./.streamlit/secrets.toml:/app/.streamlit/secrets.toml:ro
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - complaint_network
+
+  # Nginx Reverse Proxy (Optional but recommended for production)
+  nginx:
+    image: nginx:alpine
+    container_name: complaint_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+    networks:
+      - complaint_network
+
+networks:
+  complaint_network:
+    driver: bridge
