@@ -170,3 +170,8 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+.python-version
+main.py
+pyproject.toml
+uv.lock
+README.md
