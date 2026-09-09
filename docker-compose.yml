@@ -1,5 +1,4 @@
 services:
-  # Streamlit Application (connecting to external PostgreSQL on VPS)
   app:
     build:
       context: .
@@ -10,9 +9,9 @@ services:
       STREAMLIT_LOGGER_LEVEL: info
       DEBUG: ${DEBUG:-False}
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501" # Secured to localhost for Nginx proxying
     volumes:
-      - ./.streamlit/secrets.toml:/app/.streamlit/secrets.toml:ro
+      - ./.streamlit:/app/.streamlit:ro
       - ./uploads:/app/uploads
       - ./data:/app/data
     restart: unless-stopped
